@@ -4,7 +4,8 @@
 
 - `scripts/update_prices.py` – מוריד כל בוקר את קובצי המחירים והמבצעים ובונה את `docs/catalog.json`.
 - `.github/workflows/update.yml` – משימה יומית שמריצה את הסקריפט ומפרסמת את האתר.
-- `docs/index.html` – המחשבון.
+- `docs/index.html` ו-`docs/app.js` – המחשבון.
+- `security/SECURITY.md` – כללי האבטחה ומה שעוד פתוח.
 
 המחירים שייכים לרשתות שפרסמו אותם. המחיר בקופה עשוי להשתנות.
 

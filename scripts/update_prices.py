@@ -77,16 +77,38 @@ EXC = re.compile('קופון|מתנה|ומעלה|סיבוס|סודקסו|עוב�
 
 def opener():
     cj = http.cookiejar.CookieJar()
-    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+    op = urllib.request.build_opener(SafeRedirect(), urllib.request.HTTPCookieProcessor(cj))
     op.addheaders = [('User-Agent', UA)]
     return op
 
 
+# The only servers this script talks to. File links come from the chains' pages, so they are checked too.
+HOSTS = re.compile(r'(^|\.)(shufersal\.co\.il|prices\.carrefour\.co\.il|publishedprices\.co\.il|laibcatalog\.co\.il|hazi-hinam\.co\.il|blob\.core\.windows\.net)$')
+MAX_DOWNLOAD = 60 * 1024 * 1024   # compressed; the largest real file is a few MB
+MAX_XML = 600 * 1024 * 1024       # after unpacking
+
+
+def check_url(url):
+    u = urllib.parse.urlsplit(url)
+    if u.scheme != 'https' or not HOSTS.search(u.hostname or ''):
+        raise ValueError('address not allowed: ' + (u.hostname or '?'))
+
+
+class SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def get(op, url, data=None, timeout=45):
+    check_url(url)
     if data is not None:
         data = urllib.parse.urlencode(data).encode()
     with op.open(url, data=data, timeout=timeout) as r:
-        return r.read()
+        raw = r.read(MAX_DOWNLOAD + 1)
+    if len(raw) > MAX_DOWNLOAD:
+        raise ValueError('file too large')
+    return raw
 
 
 def latest(names, kind, store):
@@ -174,14 +196,17 @@ def fetch_hazi(p):
 
 
 def xml_root(raw):
-    try:
-        raw = gzip.decompress(raw)
-    except OSError:
-        pass
+    if raw[:2] == b'\x1f\x8b':
+        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as f:   # unpack up to a limit, so a crafted file cannot fill the memory
+            raw = f.read(MAX_XML + 1)
+        if len(raw) > MAX_XML:
+            raise ValueError('unpacked file too large')
     if raw[:2] in (b'\xff\xfe', b'\xfe\xff'):
         raw = raw.decode('utf-16').encode('utf-8')
     raw = raw.lstrip(b'\xef\xbb\xbf')
     raw = re.sub(rb'<\?xml[^>]*\?>', b'', raw, count=1)
+    if re.search(rb'<!(DOCTYPE|ENTITY)', raw, re.I):         # price files never have one; it is how XML attacks start
+        raise ValueError('DTD not allowed')
     return ET.fromstring(raw)
 
 
@@ -256,6 +281,8 @@ def usable(sid, promos):
 
 def save_local(sid, price_file, promo_file=None):
     """Run on a computer in Israel: parse downloaded files into data/local/<sid>.json."""
+    if sid not in {s[0] for s in STORES}:      # the id becomes a file name
+        sys.exit('unknown store id')
     with open(price_file, 'rb') as f:
         P = parse_prices(f.read())
     R = {}
@@ -361,8 +388,8 @@ def main():
             asof[sid] = NOW.strftime('%Y-%m-%d %H:%M')
             print(' ', sid, report[sid], flush=True)
         except Exception as e:  # keep going with the other chains
-            report[sid] = f'error: {type(e).__name__}: {e}'[:200]
-            print(' ', sid, report[sid], flush=True)
+            report[sid] = f'error: {type(e).__name__}'       # published with the catalog, so only the kind of error
+            print(' ', sid, report[sid], str(e)[:200], flush=True)
         if sid not in P:  # fall back to whichever saved copy is newer
             d, prev = load_local(sid), load_previous(sid)
             if d and prev and prev[0] > d['date']:
