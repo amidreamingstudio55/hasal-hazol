@@ -184,7 +184,7 @@
   const iconEl = k => { const s = el('span', {style:'display:flex;flex:none'}); s.innerHTML = ICON[k]; return s; };
 
   // ---------- state ----------
-  let SET = Object.assign({city:'צור הדסה', street:'', num:'', club:true, hist:false, img:true, kosher:'regular', areas:{delivery:true, local:true, bs:true, beitar:true, jlm:true}}, LS.json('settings', {}));
+  let SET = Object.assign({city:'צור הדסה', street:'', num:'', club:true, img:true, kosher:'regular', areas:{delivery:true, local:true, bs:true, beitar:true, jlm:true}}, LS.json('settings', {}));
   const saveSet = () => LS.set('settings', JSON.stringify(SET));
   // remembered choices: product name -> barcode, 'cheapest' or 'fresh'. Built without a prototype, and
   // anything else (a shared link is written by someone else) is dropped.
@@ -192,7 +192,7 @@
   let CHOICES = cleanChoices(LS.json('choices', {}));
   const saveChoices = () => LS.set('choices', JSON.stringify(CHOICES));
   let LIST = [];  // [{text, qty}]
-  let CAT = [], STORES = [], UPDATED = '', REPORT = {}, SOCIAL = null;
+  let CAT = [], STORES = [], UPDATED = '', REPORT = {};
   let MATCHES = [], OPTIONS = [], REC = null, SEL = null, NOTE = '';
   let dirty = true;
 
@@ -515,29 +515,9 @@
   });
 
   // ---------- 1 · list ----------
-  // Histadrut social supermarket (members only): which list lines it carries and whether it beats the chains
-  const socialItem = text => (SET.hist && SOCIAL) ? SOCIAL.items.find(x => new RegExp(x.re).test(text.replace(/['׳`]/g, "'"))) : null;
-  function socialRow(m){
-    const it = socialItem(m.line.text); if (!it) return null;
-    let best = null; if (m.cands.length) active().forEach(s => { const p = linePrice(m, s.k); if (p && (best == null || p.total < best)) best = p.total; });
-    const qty = m.line.qty, inSoc = it.max ? Math.min(qty, it.max) : qty;
-    const here = best == null ? null : best / qty * inSoc, there = it.p * inSoc;
-    return {it, qty: inSoc, here, there, win: here == null || there < here - 0.01, capped: inSoc < qty};
-  }
-  function renderSocialList(){
-    const box = $('#l-social'); box.textContent = ''; box.hidden = true;
-    if (!SET.hist || !SOCIAL || !CAT.length) return;
-    const rows = MATCHES.map(socialRow).filter(r => r && r.win && r.here != null);
-    if (!rows.length) return;
-    const save = rows.reduce((a, r) => a + r.here - r.there, 0), net = save - SOCIAL.fee;
-    box.hidden = false;
-    box.append(el('b', {text: rows.length + ' מוצרים זולים יותר בסופר החברתי'}),
-      el('div', {class:'small', text: net > 0 ? 'חיסכון של כ־' + fmt(net) + ' ₪ אחרי משלוח ' + fmt(SOCIAL.fee) + ' ₪ · מגיע תוך ' + SOCIAL.days
-                                              : 'החיסכון (' + fmt(save) + ' ₪) קטן מהמשלוח (' + fmt(SOCIAL.fee) + ' ₪), אז כדאי לחכות שיצטברו עוד מוצרים יבשים'}));
-  }
   function chipFor(m){
     if (!CAT.length) return [];
-    if (!m.cands.length) { const sr = socialRow(m); return [el('button', {type:'button', class:'chip bad', text:'לא נמצא · לתקן שם', onclick: () => openSheet(m)}), ...(sr ? [el('span', {class:'chip soc win', text:'יש בסופר החברתי · ' + fmt(sr.it.p) + ' ₪'})] : [])]; }
+    if (!m.cands.length) return [el('button', {type:'button', class:'chip bad', text:'לא נמצא · לתקן שם', onclick: () => openSheet(m)})];
     if (m.mode === 'fresh') {
       const t = 'במשקל · ' + (m.kg !== 1 ? '≈' + m.kg + ' ק״ג ליחידה · ' : 'כמות בק״ג · ') + 'הזול בכל רשת';
       if (!m.packs || !m.packs.length) return [el('span', {class:'chip plain', text: t})];
@@ -553,8 +533,6 @@
     if (more > 0 && m.chosen !== 'cheapest') out.push(el('button', {type:'button', class:'chip more', text: 'עוד ' + more + ' אפשרויות', onclick: () => openSheet(m)}));
     if (m.chosen !== 'cheapest' && m.cands[m.chosen] && m.cands[m.chosen][6]) out.push(el('span', {class:'chip il', text:'תוצרת ישראל'}));
     if (STORES.some((s,k) => { const p = linePrice(m, k); return p && p.promo; })) out.push(el('span', {class:'chip promo', text:'מבצע'}));
-    const sr = socialRow(m);
-    if (sr) out.push(el('span', {class:'chip soc' + (sr.win ? ' win' : ''), title: sr.it.n, text: (sr.win ? 'זול יותר בסופר החברתי · ' : 'בסופר החברתי · ') + fmt(sr.it.p) + ' ₪' + (sr.it.max ? ' (עד ' + sr.it.max + ')' : '')}));
     return out;
   }
   const shortName = n => n.length > 26 ? n.slice(0, 25) + '…' : n;
@@ -618,7 +596,6 @@
     const nf = CAT.length ? MATCHES.filter(m => !m.cands.length).length : 0;
     $('#l-count').textContent = LIST.length ? LIST.length + ' מוצרים' + (nf ? ' · ' + nf + ' לא נמצאו' : '') : '';
     $('#l-go').disabled = !CAT.length || !LIST.length;
-    renderSocialList();
     $('#l-sub').textContent = CAT.length ? SET.city + ' · מחירים מ־' + UPDATED : 'טוען מחירים…';
   }
   function addLine(text, code){
@@ -639,7 +616,7 @@
     const pick = (text, code) => { addLine(text, code); addIn.value = ''; hideSugg(); addIn.focus(); };
     const row = (main, side, fn) => { const b = el('button', {type:'button', role:'option', 'aria-selected':'false', onmousedown: e => e.preventDefault(), onclick: fn}, el('span', {class:'sn', style:'display:flex;align-items:center;gap:8px'}, typeof main === 'string' ? el('span', {text: main}) : [main[0], el('span', {style:'overflow:hidden;text-overflow:ellipsis', text: main[2]})]), side); suggItems.push(b); sugg.append(b); };
     row('להוסיף "' + v + '"', el('span', {class:'sp', text: res.length ? 'הזול מכל הסוגים' : ''}), () => pick(v));
-    if (SET.hist && SOCIAL) { const so = socialItem(v); if (so) row(so.n, el('span', {class:'sp'}, el('b', {text: fmt(so.p) + ' ₪'}), ' בסופר החברתי'), () => pick(v)); }
+
     if (approx) sugg.append(el('div', {class:'head', text:'לא מצאנו בדיוק את זה. אולי התכוונתם ל:'}));
     res.forEach(({it}) => {
       const c = cheapestAt(it, 1);
@@ -906,36 +883,10 @@
         SITE[l.site] ? el('a', {class:'chip', style:'min-height:44px;padding:0 14px;display:inline-flex;align-items:center;align-self:flex-start;text-decoration:none;font-weight:700', href: SITE[l.site], target:'hasal-shop', rel:'noopener', text:'לצפייה במועדי המשלוח ב' + l.name + ' ↗'}) : null,
         SLOTS[l.site] ? el('span', {class:'small muted', text: SLOTS[l.site] + '. צריך להיות מחוברים לחשבון.'}) : null)),
       el('div', {class:'small muted', text:'הרשתות לא מפרסמות את המועדים הפנויים מחוץ לאתר שלהן, ולכן הם לא מוצגים כאן.'}));
-    renderSocial(o);
     renderTable();
     const weighed = MATCHES.some(m => m.mode === 'fresh' && m.cands.length);
     $('#r-foot').textContent = 'מחירים מקובצי השקיפות של הרשתות · עודכן ' + UPDATED + ' · המחיר בקופה עשוי להשתנות'
       + (weighed ? ' · מוצרים במשקל מחושבים לפי הערכת משקל (עוף שלם ≈1.8 ק״ג, השאר לפי ק״ג). המחיר בפועל לפי השקילה.' : '');
-  }
-  // monthly pantry at the Histadrut social supermarket: dry goods only, members only, prices kept by hand
-  function renderSocial(o){
-    const box = $('#r-social'); box.textContent = ''; box.hidden = true;
-    if (!SET.hist || !SOCIAL) return;
-    const rows = [];
-    o.used.forEach(s => o.assign.get(s.id).forEach(r => {
-      const t = r.m.line.text.replace(/['׳`]/g, "'");
-      const it = SOCIAL.items.find(x => new RegExp(x.re).test(t));
-      if (!it) return;
-      const qty = r.m.line.qty, inSoc = it.max ? Math.min(qty, it.max) : qty;
-      const here = r.p.total / qty * inSoc, there = it.p * inSoc;
-      if (there < here - 0.01) rows.push({line: r.m.line, it, qty: inSoc, here, there, capped: inSoc < qty});
-    }));
-    const gain = rows.reduce((a, r) => a + r.here - r.there, 0) - SOCIAL.fee;
-    box.hidden = false;
-    if (!rows.length) { box.append(el('div', {text: 'הסופר החברתי: אין ברשימה הזאת מוצרים יבשים שזולים שם יותר.'})); return; }
-    box.append(el('b', {text: gain > 0 ? 'מזווה חודשי בסופר החברתי: חוסך עוד ' + fmt(gain) + ' ₪' : 'הסופר החברתי לא משתלם לסל הזה'}));
-    box.append(el('div', {class:'small', text: rows.length + ' מוצרים יבשים זולים שם ב־' + fmt(rows.reduce((a, r) => a + r.here - r.there, 0)) + ' ₪, לפני משלוח ' + fmt(SOCIAL.fee) + ' ₪ · מגיע תוך ' + SOCIAL.days + (gain > 0 ? ' · כדאי בעיקר כשמזמינים כמה מוצרים יחד' : ' · המשלוח מבטל את החיסכון')}));
-    if (gain > 0) {
-      const ul = el('ul', {style:'margin:6px 0 0;padding-inline-start:18px'});
-      rows.forEach(r => ul.append(el('li', {class:'small', text: (r.qty !== 1 ? r.qty + ' × ' : '') + r.it.n + ' – ' + fmt(r.there) + ' ₪ (כאן ' + fmt(r.here) + ')' + (r.capped ? ' · מוגבל ל־' + r.it.max + ' יח׳' : '') + (r.it.warn ? ' · ' + r.it.warn : '')})));
-      box.append(ul, el('a', {class:'link', href: SOCIAL.url, target:'_blank', rel:'noopener', text:'לאתר הסופר החברתי'}));
-    }
-    box.append(el('div', {class:'small muted', text:'מחירון ידני מ־' + SOCIAL.updated + ' · ' + SOCIAL.note}));
   }
   function renderTable(){
     const act = active(), t = $('#r-table'); t.textContent = '';
@@ -1135,7 +1086,6 @@
   function renderSettings(){
     $('#set-addr').textContent = (SET.street ? SET.street + (SET.num ? ' ' + SET.num : '') + ', ' : '') + SET.city;
     $('#set-club').checked = SET.club;
-    $('#set-hist').checked = !!SET.hist;
     $('#set-img').checked = SET.img !== false;
     document.querySelectorAll('#set-kosher button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === SET.kosher ? 'true' : 'false'));
     const box = $('#set-modes'); box.textContent = '';
@@ -1150,9 +1100,6 @@
   }
   $('#set-club').addEventListener('change', e => { SET.club = e.target.checked; saveSet(); OPTIONS = []; dirty = true; });
   $('#set-img').addEventListener('change', e => { SET.img = e.target.checked; saveSet(); });
-  $('#set-hist').addEventListener('change', e => { SET.hist = e.target.checked; saveSet(); if (SET.hist) loadSocial(); });
-  function loadSocial(){ if (SOCIAL) return; fetch('social.json', {cache:'no-cache'}).then(r => r.json()).then(d => { SOCIAL = d; if (!$('#v-results').hidden) renderResults(); if (!$('#v-list').hidden) renderList(); }).catch(() => {}); }
-  if (SET.hist) loadSocial();
   $('#set-kosher').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SET.kosher = b.dataset.k; saveSet(); renderSettings(); });
   $('#set-fixed-save').addEventListener('click', () => { LS.set('fixed', listText()); renderSettings(); toast('הרשימה הנוכחית נשמרה כרשימה הקבועה.'); });
   $('#set-choices-clear').addEventListener('click', () => { CHOICES = {}; saveChoices(); dirty = true; renderSettings(); toast('בחירות המותג אופסו.'); });

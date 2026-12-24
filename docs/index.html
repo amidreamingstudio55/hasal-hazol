@@ -86,8 +86,6 @@ label.rowi{cursor:pointer}
 .sugg .sp{flex:none;font-size:14px;color:var(--muted);text-align:end}
 .sugg .sp b{color:var(--accent);font-size:15px}
 .sugg .head{font-size:14px;color:var(--muted);padding:8px 14px 2px}
-.chip.soc{cursor:default;background:var(--info-soft);border:0;color:var(--info-ink)}
-.chip.soc.win{background:var(--accent-soft);color:var(--accent-dark)}
 .tag{display:inline-block;background:var(--hi-soft);color:var(--hi-soft-ink);border-radius:8px;padding:1px 8px;font-size:14px;font-weight:700}
 .qty{display:inline-flex;align-items:center;border-radius:14px;overflow:hidden;flex:none;background:#f2ece5}
 .qty button{width:48px;height:48px;border:0;background:transparent;font-size:24px;font-weight:700;color:var(--ink);cursor:pointer}
@@ -281,7 +279,6 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     </div>
     <div class="statusline" id="l-count"></div>
     <div id="l-items" style="display:flex;flex-direction:column;gap:8px"></div>
-    <div class="note" id="l-social" hidden></div>
     <p class="small muted" id="l-empty" hidden>הרשימה ריקה. הוסיפו מוצרים בשדה למעלה, או הדביקו רשימה מווטסאפ.</p>
   </div>
   <div class="foot"><button class="cta" id="l-go" type="button" disabled>מצאו לי את הסל הזול</button></div>
@@ -305,7 +302,6 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
       <div class="note" id="r-deliv" hidden style="display:flex;flex-direction:column;gap:4px"></div>
     </div>
     <div class="note" id="r-note" hidden></div>
-    <div class="note" id="r-social" hidden></div>
     <h3 style="margin:4px 2px 0;font-size:16px">חלופות</h3>
     <div id="r-alts" style="display:flex;flex-direction:column;gap:8px"></div>
     <details><summary>פירוט מחירים לכל מוצר</summary><div class="scrollx" style="margin-top:8px"><table id="r-table"></table></div></details>
@@ -343,7 +339,6 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <div class="sec"><h2>מועדונים וחברויות</h2><div class="card">
       <label class="rowi"><span class="t"><b>מועדון שופרסל</b><small>מחירי מועדון נכללים בחישוב</small></span><input type="checkbox" id="set-club"></label>
       <label class="rowi"><span class="t"><b>תמונות מוצרים</b><small>מאתר רמי לוי אונליין ומ־Open Food Facts (CC BY-SA) · לשימוש בפיילוט בלבד</small></span><input type="checkbox" id="set-img"></label>
-      <label class="rowi"><span class="t"><b>חבר/ת הסתדרות</b><small id="set-hist-sub">מציג חיסכון ממזווה חודשי בסופר החברתי (מוצרים יבשים בלבד)</small></span><input type="checkbox" id="set-hist"></label>
     </div></div>
     <div class="sec"><h2>כשרות</h2><div class="card">
       <div class="seg" id="set-kosher"><button type="button" data-k="regular">רגילה</button><button type="button" data-k="mehadrin">מהדרין</button><button type="button" data-k="badatz">בד״ץ</button></div>
