@@ -57,6 +57,15 @@
               ['no','סאלח דבאח','אין הזמנה אונליין'], ['no','אושר עד','אין הזמנה אונליין'], ['no','יוחננוף','אין הזמנה אונליין']],
       near: [['ok','סאלח דבאח עין המפרץ',''], ['ok','אושר עד קריית ביאליק','הנס מולר 6'], ['ok','רמי לוי עין המפרץ',''], ['ok','יוחננוף חוצות המפרץ',''], ['ok','קשת טעמים קריית חיים','איצטדיון 5']]
     },
+    // checked 30/12/2026 for moshav Yesha (Eshkol): Carrefour's delivery areas don't include it; Shufersal not checked yet
+    'ישע': {
+      region: 'eshkol',
+      deliv: [['q','שופרסל אונליין','עוד לא בדקנו אם יש משלוח לישע. כדאי לבדוק באתר לפני שמזמינים'],
+              ['no','קרפור אונליין','לא משלחת לישע לפי אזורי המשלוח'],
+              ['q','רמי לוי אונליין','עוד לא בדקנו אם יש משלוח לישע'],
+              ['no','יוחננוף','אין הזמנה אונליין']],
+      near: [['ok','רמי לוי נתיבות','צומת בית הגדי'], ['ok','רמי לוי אופקים','מנחם בגין 2'], ['ok','יוחננוף נתיבות','בעלי המלאכה 2, אזור התעשייה']]
+    },
     'צור הדסה': {
       region: 'tzur',
       deliv: [['ok','שופרסל אונליין','משלוח 35.90 ₪'], ['ok','קרפור אונליין','משלוח 35.90 ₪'], ['ok','רמי לוי אונליין','משלוח 35.90 ₪ · המחירים לפי סניף ביתר עילית'], ['no','חצי חינם','לא משלחת לצור הדסה']],
@@ -484,6 +493,7 @@
   const optName = o => o.used.map(s => s.name).join(' + ');
   // home delivery for a store, by what we checked for the shopper's town
   TOWNS['קרית ביאליק'] = TOWNS['קריית ביאליק'];  // common spelling
+  TOWNS['מושב ישע'] = TOWNS['ישע'];
   const ONLINE = {SH:'שופרסל', SD:'שופרסל', CO:'קרפור', CB:'קרפור', CR:'קרפור', RL:'רמי לוי', RR:'רמי לוי', VI:'ויקטורי', HH:'חצי חינם', TO:'טיב טעם', YO:'יוחננוף', YR:'יוחננוף', OA:'אושר עד', OR:'אושר עד', KT:'קשת', KR:'קשת', DB:'סאלח דבאח'};
   function delivFor(s){
     const town = TOWNS[SET.city], chain = ONLINE[s.id];
@@ -964,7 +974,7 @@
   // chains whose website has no online shop at all (checked 11/2026)
   const NO_ONLINE = {OA:1, OR:1, DB:1};
   // branches added for more towns: each behaves like its chain's first branch (site, online shop, how to order)
-  const ALIAS = {RJ:'RL', RA:'RL', RK:'RL', OT:'OA', OF:'OA', OK:'OA', YA:'YO', YK:'YO', KA:'KT', KK:'KT'};
+  const ALIAS = {RN:'RL', RF:'RL', YN:'YO', RJ:'RL', RA:'RL', RK:'RL', OT:'OA', OF:'OA', OK:'OA', YA:'YO', YK:'YO', KA:'KT', KK:'KT'};
   for (const [a, b] of Object.entries(ALIAS)) {
     if (SITE[b]) SITE[a] = SITE[b]; if (SHOP_LINK[b]) SHOP_LINK[a] = SHOP_LINK[b]; if (ONLINE[b]) ONLINE[a] = ONLINE[b];
     if (QUICK[b]) QUICK[a] = QUICK[b]; if (NO_ONLINE[b]) NO_ONLINE[a] = 1;
