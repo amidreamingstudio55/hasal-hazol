@@ -87,6 +87,8 @@ label.rowi{cursor:pointer}
 .sugg .sp b{color:var(--accent);font-size:15px}
 .sugg .head{font-size:14px;color:var(--muted);padding:8px 14px 2px}
 .tag{display:inline-block;background:var(--hi-soft);color:var(--hi-soft-ink);border-radius:8px;padding:1px 8px;font-size:14px;font-weight:700}
+.tag.up{background:#fde4e0;color:#8a1c12}
+.forgot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border-radius:14px;padding:10px 12px}
 .qty{display:inline-flex;align-items:center;border-radius:14px;overflow:hidden;flex:none;background:#f2ece5}
 .qty button{width:48px;height:48px;border:0;background:transparent;font-size:24px;font-weight:700;color:var(--ink);cursor:pointer}
 .qty button:hover{background:var(--line)}
@@ -277,6 +279,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
       <button type="button" class="chip" id="l-fixed">הרשימה הקבועה שלנו</button>
       <button type="button" class="chip" id="l-clear">ניקוי הרשימה</button>
     </div>
+    <div id="l-forgot" class="forgot" hidden></div>
     <div class="statusline" id="l-count"></div>
     <div id="l-items" style="display:flex;flex-direction:column;gap:8px"></div>
     <p class="small muted" id="l-empty" hidden>הרשימה ריקה. הוסיפו מוצרים בשדה למעלה, או הדביקו רשימה מווטסאפ.</p>
@@ -348,7 +351,10 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     <div class="sec"><h2>הרשימה</h2><div class="card">
       <div class="rowi"><span class="t"><b>הרשימה הקבועה</b><small id="set-fixed-sub"></small></span><button class="link" type="button" id="set-fixed-save">שמירת הרשימה הנוכחית</button></div>
       <div class="rowi"><span class="t"><b>בחירות מותג שנזכרו</b><small id="set-choices-sub"></small></span><button class="link" type="button" id="set-choices-clear">איפוס</button></div>
+      <div class="rowi"><span class="t"><b>המוצרים שלנו</b><small id="set-ours-sub"></small></span><span style="display:flex;gap:4px"><button class="link" type="button" id="set-ours-add">ייבוא מהזמנה קודמת</button><button class="link" type="button" id="set-ours-clear" hidden>מחיקה</button></span></div>
     </div></div>
+    <div class="sec"><h2>הנחות אישיות</h2><div class="card" id="set-disc"></div>
+      <p class="small muted" style="margin:6px 2px 0">הנחה קבועה שאתם מקבלים ברשת (כרטיס אשראי, ועד עובדים). מחשבים אותה בכל המחירים של אותה רשת.</p></div>
     <details class="a11y" id="a11y"><summary>הצהרת נגישות</summary>
       <p>אנחנו רוצים ש"הסל הזול" יתאים לכל אחד, כולל מבוגרים, כבדי ראייה ומשתמשי קורא מסך.</p>
       <h3>מה עשינו</h3>

@@ -191,6 +191,15 @@
   const cleanChoices = c => { const o = Object.create(null); if (c && typeof c === 'object') Object.keys(c).slice(0, 500).forEach(k => { if (k.length <= 120 && typeof c[k] === 'string' && /^(cheapest|fresh|\d{1,20})$/.test(c[k])) o[k] = c[k]; }); return o; };
   let CHOICES = cleanChoices(LS.json('choices', {}));
   const saveChoices = () => LS.set('choices', JSON.stringify(CHOICES));
+  // "our products": barcodes the family really buys (imported from a past order). Stay on this phone only.
+  let FAV = new Set((LS.json('fav', []) || []).filter(x => typeof x === 'string' && /^\d{1,20}$/.test(x)).slice(0, 2000));
+  const saveFav = () => LS.set('fav', JSON.stringify([...FAV]));
+  let FAVIT = null;   // the catalog items of FAV, built when needed
+  const favItems = () => FAVIT || (FAVIT = CAT.filter(it => FAV.has(it[0])));
+  // personal discounts the family gets per chain (club, credit card), in percent
+  const DISC_CHAINS = ['שופרסל', 'רמי לוי', 'קרפור', 'אושר עד', 'יוחננוף', 'טיב טעם', 'קשת טעמים', 'סאלח דבאח', 'ויקטורי', 'מחסני השוק', 'חצי חינם'];
+  const chainOf = s => DISC_CHAINS.find(c => s && s.name && s.name.startsWith(c)) || null;
+  const discOf = k => { const c = chainOf(STORES[k]); const v = c && SET.disc ? +SET.disc[c] : 0; return v > 0 && v <= 30 ? v / 100 : 0; };
   let LIST = [];  // [{text, qty}]
   let CAT = [], STORES = [], UPDATED = '', REPORT = {};
   let MATCHES = [], OPTIONS = [], REC = null, SEL = null, NOTE = '';
@@ -333,11 +342,26 @@
   }
   function remember(m){
     const c = CHOICES[keyOf(m.line.text)];
-    if (!c || !m.cands.length) return m;
+    if (!c) return ours(m);
+    if (!m.cands.length) return m;
     if (c === 'cheapest') { m.chosen = 'cheapest'; m.remembered = true; return m; }
     let i = m.cands.findIndex(it => it[0] === c);
     if (i < 0) { const it = CAT.find(x => x[0] === c); if (it) { m.cands.unshift(it); i = 0; } }
     if (i >= 0) { m.chosen = i; m.remembered = true; }
+    return m;
+  }
+  // no remembered choice: prefer a product the family really buys, if one fits this line
+  function ours(m){
+    if (!FAV.size || m.mode !== 'pack') return m;
+    let i = m.cands.findIndex(it => FAV.has(it[0]));
+    if (i < 0) {
+      const toks = norm(queryFor(m.line.text).replace(/^[%~]/, '')).split(' ').filter(t => t.length > 1 && !STOP.has(t));
+      if (!toks.length || m.variety) return m;
+      const hit = favItems().find(it => { const n = ' ' + norm(it[1]) + ' '; return toks.every(t => n.includes(' ' + t) || n.includes(t + ' ')); });
+      if (!hit) return m;
+      m.cands = [hit, ...m.cands.filter(x => x !== hit)]; i = 0;
+    }
+    m.chosen = i; m.fav = true; m.approx = false;
     return m;
   }
   // package size in grams or ml, from the product name ("1קג", "500 גרם", "10*10 גרם", "1.5 ליטר"); null when unknown
@@ -358,6 +382,10 @@
     return (m._typ = z.length ? z[Math.floor(z.length / 2)] : null);
   }
   function linePrice(m, k){
+    const p = linePriceRaw(m, k), f = discOf(k);
+    return p && f ? {...p, total: p.total * (1 - f), u: p.u * (1 - f), disc: f} : p;
+  }
+  function linePriceRaw(m, k){
     const qty = m.line.qty;
     if (m.mode === 'fresh') {
       let best = null;
@@ -381,7 +409,7 @@
     if (u != null) return {total: u * qty, it, u, promo: promoAt(it, k, qty)};
     // the product we picked isn't sold here; if the shopper didn't pick it by hand, take the next close match this chain has
     if (m.remembered || m.approx) return null;
-    const words = x => norm(x[1]).split(' ').filter(w => w.length > 1 && !/\d/.test(w));
+    const words = x => norm(x[1]).split(' ').filter(w => w.length > 1 && !/\d/.test(w) && !/^(גרמ|גר|מל|ליטר|קג|יח|מארז)$/.test(w));
     const mine = words(it);
     for (let i = 0; i < m.cands.length; i++) {
       const a = m.cands[i], aw = words(a);
@@ -527,7 +555,7 @@
     const out = [];
     let txt, cls = 'chip';
     if (m.chosen === 'cheapest') { txt = m.variety ? 'הכי זול · ' + m.cands.length + ' סוגים' : 'הכי זול בכל רשת'; if (m.remembered) cls += ' mem'; }
-    else { const it = m.cands[m.chosen]; txt = shortName(it[1]) + (m.remembered ? ' · נזכר' : ''); if (m.remembered) cls += ' mem'; else if (m.approx) { cls += ' approx'; txt = 'הכי קרוב: ' + txt; } }
+    else { const it = m.cands[m.chosen]; txt = shortName(it[1]) + (m.remembered ? ' · נזכר' : m.fav ? ' · שלנו' : ''); if (m.remembered || m.fav) cls += ' mem'; else if (m.approx) { cls += ' approx'; txt = 'הכי קרוב: ' + txt; } }
     out.push(el('button', {type:'button', class: cls, text: txt, onclick: () => openSheet(m), 'aria-label': 'בחירת מוצר: ' + txt}));
     const more = m.cands.length - 1 + (m.fresh && m.fresh.length ? 1 : 0);
     if (more > 0 && m.chosen !== 'cheapest') out.push(el('button', {type:'button', class:'chip more', text: 'עוד ' + more + ' אפשרויות', onclick: () => openSheet(m)}));
@@ -592,6 +620,7 @@
         el('div', {class:'irow'}, pic(lineCode(m), x.text), el('div', {class:'t'}, el('b', {text:x.text}), el('div', {class:'chips'}, chips.filter(c => !c.classList.contains('more')))), del),
         el('div', {class:'irow2'}, ...chips.filter(c => c.classList.contains('more')), el('div', {class:'qty', role:'group', 'aria-label':'כמות ' + x.text}, minus, num, kg ? el('small', {text:'ק״ג'}) : '', plus))));
     });
+    renderForgot();
     $('#l-empty').hidden = LIST.length > 0;
     const nf = CAT.length ? MATCHES.filter(m => !m.cands.length).length : 0;
     $('#l-count').textContent = LIST.length ? LIST.length + ' מוצרים' + (nf ? ' · ' + nf + ' לא נמצאו' : '') : '';
@@ -638,7 +667,7 @@
     } else if (e.key === 'Enter' && suggSel >= 0) { e.preventDefault(); suggItems[suggSel].click(); }
     else if (e.key === 'Escape') hideSugg();
   });
-  $('#l-go').addEventListener('click', () => { compute(); SEL = REC; go('results'); });
+  $('#l-go').addEventListener('click', () => { rememberList(); compute(); SEL = REC; go('results'); });
   $('#l-settings').addEventListener('click', () => go('settings'));
   // short how-to: shown on the first visit, and from the ? button any time
   const how = $('#l-how');
@@ -807,7 +836,7 @@
     file.addEventListener('change', () => { const f = file.files && file.files[0]; file.remove(); if (f) readPhoto(f); });
     document.body.append(file); file.click();
   }
-  function readPhoto(f){
+  function readPhoto(f, onText){
     const status = el('div', {class:'small', role:'status', 'aria-live':'polite', text:'מכין את זיהוי הטקסט… (בפעם הראשונה זה לוקח כמה שניות)'});
     const bar = el('progress', {max:'100', value:'0', style:'width:100%;height:14px', 'aria-label':'התקדמות הזיהוי'});
     const prev = el('img', {alt:'התמונה שנבחרה', style:'max-width:100%;max-height:180px;object-fit:contain;border-radius:12px;align-self:center'});
@@ -825,6 +854,7 @@
         if (cancelled || !r) return;
         const txt = cleanOCR(r.data.text || '');
         if (!txt) { showSheet('צילום רשימה', el('h2', {text:'לא הצלחנו לקרוא את הרשימה'}), el('p', {text:'נסו צילום חד יותר, באור טוב ומלמעלה, או צילום מסך של הרשימה. כתב יד קשה יותר לזיהוי.'}), el('div', {class:'btnrow'}, el('button', {type:'button', class:'cta', text:'צילום אחר', onclick: () => { closeSheet(); openPhoto(); }}), el('button', {type:'button', class:'ghostbtn', text:'סגירה', onclick: closeSheet}))); return; }
+        if (onText) return onText(r.data.text || '');
         const ta = el('textarea', {'aria-label':'המוצרים שזוהו, אפשר לתקן', style:'min-height:180px'}); ta.value = txt;
         showSheet('צילום רשימה', el('h2', {text:'זה מה שזיהינו'}),
           el('div', {class:'small', text:'בודקים ומתקנים: שורה לכל מוצר, אפשר עם כמות ("2 חלב"). מוחקים שורות שאינן מוצרים.'}), ta,
@@ -854,6 +884,8 @@
     const why = [optMode(o)];
     if (worst && worst !== o && worst.total - o.total > 0.5) why.push('לעומת ' + worst.used[0].name + ', האפשרות היקרה');
     if (o.missing) why.push(o.missing + ' מוצרים לא נמצאו ואינם בחישוב');
+    const dz = o.used.filter(s => discOf(s.k)).map(s => s.name + ' ' + Math.round(discOf(s.k) * 100) + '%');
+    if (dz.length) why.push('כולל הנחה אישית: ' + dz.join(', '));
     if (!o.minOk) why.push('מתחת למינימום ההזמנה');
     $('#r-why').textContent = why.join(' · ');
     $('#r-note').hidden = !(NOTE && isRec); $('#r-note').textContent = NOTE;
@@ -960,7 +992,9 @@
       el('div', {class:'small', text:'האתר של ' + s.name + ' לא מקבל רשימה מודבקת, אז נעבור יחד מוצר אחר מוצר: כל לחיצה פותחת את המוצר הבא באתר, מוסיפים לעגלה וחוזרים לכאן.'}));
     box.append(el('button', {type:'button', class: qk ? 'ghostbtn' : 'cta', style:'height:48px;font-size:16px', text: (qk ? 'או: ' : '') + 'מילוי מוצר אחר מוצר' + (left.length < rows.length ? ' (נשארו ' + left.length + ')' : ''), onclick: () => openGuide(o, s0, rows)}),
       el('div', {class:'small muted', text:'בסוף בוחרים מועד משלוח ומשלמים באתר הרשת. בפעם הראשונה צריך להתחבר שם לחשבון, והטלפון זוכר.'}),
-      howTo(s, !!qk), feedback(s, rows));
+      howTo(s, !!qk),
+      el('button', {type:'button', class:'link', style:'align-self:flex-start;min-height:44px', text:'העתקה למילוי עגלה ובדיקת מחיר עם Claude (ניסיוני)', onclick: () => copyText(claudeText(s, rows)).then(ok => toast(ok ? 'הועתק. מדביקים בשיחה עם Claude במחשב.' : 'ההעתקה לא הצליחה'))}),
+      feedback(s, rows));
     return box;
   }
   // the full walk-through, from the list to a booked delivery
@@ -986,14 +1020,108 @@
   // pilot feedback: one tap opens a ready WhatsApp message to the pilot manager (no server, nothing stored)
   const FEEDBACK_WA = '972506276306';
   function feedback(s, rows){
-    const send = ans => {
-      const txt = 'משוב על ההזמנה בהסל הזול\nרשת: ' + s.name + '\nמוצרים: ' + rows.length + '\nהתהליך היה: ' + ans + '\nמה היה קשה / מה לשפר: ';
-      window.open('https://wa.me/' + FEEDBACK_WA + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
-    };
-    return el('div', {class:'fb', role:'group', 'aria-label':'משוב על התהליך'},
-      el('b', {text:'סיימתם להזמין? איך היה התהליך?'}),
-      el('div', {class:'fbrow'}, ...['קל', 'בסדר', 'מסורבל'].map(a => el('button', {type:'button', class:'chip', text: a, onclick: () => send(a)}))),
-      el('span', {class:'small muted', text:'נפתחת הודעת ווטסאפ מוכנה למשה. אפשר להוסיף בה מה היה קשה.'}));
+    return el('div', {class:'fb', role:'group', 'aria-label':'דיווח אחרי ההזמנה'},
+      el('b', {text:'סיימתם להזמין? 30 שניות של דיווח עוזרות מאוד'}),
+      el('button', {type:'button', class:'chip', text:'דיווח אחרי ההזמנה', onclick: () => openReport(s, rows)}),
+      el('span', {class:'small muted', text:'כמה יצא בפועל ומה התחלף. נפתחת הודעת ווטסאפ מוכנה למשה.'}));
+  }
+  function openReport(s, rows){
+    const expect = rows.reduce((a, r) => a + r.p.total, 0) + (s.mode === 'delivery' ? s.fee || 0 : 0);
+    const paid = el('input', {type:'text', inputmode:'decimal', 'aria-label':'כמה שילמתם בפועל בש״ח, כולל משלוח', placeholder:'למשל 412.50'});
+    const swaps = el('textarea', {'aria-label':'מוצרים שהתחלפו, נפלו או סומנו חסרים', placeholder:'למשל: סלמון התחלף במעושן, ביצים לא נכנסו לסל', style:'min-height:80px'});
+    const mins = el('input', {type:'number', inputmode:'numeric', min:'1', 'aria-label':'כמה דקות לקח מהרשימה עד סל מוכן', placeholder:'דקות'});
+    const again = el('div', {class:'seg', role:'group', 'aria-label':'תזמינו שוב דרך האפליקציה?'}, ...['כן', 'אולי', 'לא'].map(a => el('button', {type:'button', 'aria-pressed':'false', text:a, onclick: e => { again.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.target ? 'true' : 'false')); }})));
+    const note = el('textarea', {'aria-label':'משהו שלא היה ברור או לא עבד', placeholder:'משהו שלא היה ברור או לא עבד?', style:'min-height:60px'});
+    showSheet('דיווח אחרי ההזמנה', el('h2', {text:'איך יצאה ההזמנה ב' + s.name + '?'}),
+      el('div', {class:'small', text:'האפליקציה צפתה: ' + fmt(expect) + ' ₪' + (s.mode === 'delivery' ? ' (כולל משלוח)' : '')}),
+      el('label', {class:'small', text:'כמה שילמתם בפועל?'}), paid,
+      el('label', {class:'small', text:'מה התחלף, נפל או "חסר" למרות שיש?'}), swaps,
+      el('label', {class:'small', text:'כמה דקות זה לקח?'}), mins,
+      el('label', {class:'small', text:'תזמינו שוב דרך האפליקציה?'}), again, note,
+      el('div', {class:'btnrow'},
+        el('button', {type:'button', class:'cta', style:'height:52px;font-size:17px', text:'שליחה בווטסאפ', onclick: () => {
+          const v = parseFloat(String(paid.value).replace(/[^\d.,]/g, '').replace(',', '.'));
+          const ag = again.querySelector('[aria-pressed="true"]');
+          const gap = v > 0 ? ' (' + (v >= expect ? '+' : '') + fmt(v - expect) + ' ₪, ' + (Math.round((v - expect) / expect * 1000) / 10) + '%)' : '';
+          const txt = 'דיווח הזמנה – הסל הזול\nרשת: ' + s.name + '\nמוצרים: ' + rows.length + '\nצפי באפליקציה: ' + fmt(expect) + ' ₪\nשולם בפועל: ' + (v > 0 ? fmt(v) + ' ₪' + gap : '—') +
+            '\nהתחלף / נפל / חסר: ' + (swaps.value.trim() || '—') + '\nדקות: ' + (mins.value || '—') + '\nיזמינו שוב: ' + (ag ? ag.textContent : '—') + '\nהערות: ' + (note.value.trim() || '—');
+          if (v > 0) { const h = LS.json('orders', []); h.unshift({d: new Date().toISOString().slice(0, 10), s: s.name, e: +expect.toFixed(2), p: v}); LS.set('orders', JSON.stringify(h.slice(0, 20))); }
+          window.open('https://wa.me/' + FEEDBACK_WA + '?text=' + encodeURIComponent(txt), '_blank', 'noopener'); closeSheet(); toast('תודה! ההודעה מוכנה בווטסאפ.');
+        }}),
+        el('button', {type:'button', class:'ghostbtn', text:'ביטול', onclick: closeSheet})));
+  }
+  // price memory: the first price seen each day per product and chain, to flag what went up since the last visit
+  function priceUp(r, s){
+    if (r.m.mode !== 'pack') return 0;
+    const seen = LS.json('seen', {}), key = r.p.it[0] + '@' + s.id, today = new Date().toISOString().slice(0, 10), u = +r.p.u.toFixed(2);
+    let x = seen[key];
+    if (!x || x.d !== today) { x = {p: u, d: today, prev: x ? x.p : 0}; seen[key] = x; const k = Object.keys(seen); if (k.length > 1500) k.slice(0, 300).forEach(z => delete seen[z]); LS.set('seen', JSON.stringify(seen)); }
+    return x.prev && u > x.prev * 1.03 && u - x.prev >= 0.5 ? x.prev : 0;
+  }
+  // "maybe you forgot": items in at least two of the last lists, not in this one
+  function rememberList(){
+    const keys = [...new Set(LIST.map(l => l.text.trim()).filter(Boolean))].slice(0, 120);
+    if (!keys.length) return;
+    const h = LS.json('hist', []), today = new Date().toISOString().slice(0, 10);
+    if (h[0] && h[0].d === today) h.shift();
+    h.unshift({d: today, k: keys}); LS.set('hist', JSON.stringify(h.slice(0, 8)));
+  }
+  function renderForgot(){
+    const box = $('#l-forgot'); if (!box) return;
+    box.textContent = ''; box.hidden = true;
+    if (!LIST.length) return;
+    const h = LS.json('hist', []), have = new Set(LIST.map(l => keyOf(l.text))), count = new Map(), name = new Map();
+    h.forEach(e => (e.k || []).forEach(t => { const k = keyOf(t); if (have.has(k)) return; count.set(k, (count.get(k) || 0) + 1); name.set(k, t); }));
+    const top = [...count].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    if (!top.length) return;
+    box.hidden = false;
+    box.append(el('span', {class:'small', style:'font-weight:700', text:'אולי שכחתם?'}),
+      ...top.map(([k]) => el('button', {type:'button', class:'chip', text:'+ ' + name.get(k), 'aria-label':'הוספת ' + name.get(k) + ' לרשימה', onclick: () => { addLine(name.get(k)); toast(name.get(k) + ' נוסף לרשימה'); }})));
+  }
+  // "our products" from a past order: paste the order (email or receipt) or photograph it
+  function openOurs(){
+    const ta = el('textarea', {'aria-label':'הטקסט של הזמנה קודמת', placeholder:'מדביקים כאן את פירוט ההזמנה מהמייל של הרשת או מהאתר (שורה לכל מוצר), או מצלמים קבלה', style:'min-height:160px'});
+    showSheet('המוצרים שלנו', el('h2', {text:'המוצרים שאתם באמת קונים'}),
+      el('div', {class:'small', text:'מדביקים פירוט של הזמנה קודמת, והאפליקציה תעדיף את המוצרים האלה כשתכתבו רק "סוכר" או "שניצל". הכול נשמר בטלפון בלבד.'}), ta,
+      el('div', {class:'btnrow'},
+        el('button', {type:'button', class:'cta', style:'height:52px;font-size:17px', text:'זיהוי המוצרים', onclick: () => reviewOurs(ta.value)}),
+        el('button', {type:'button', class:'ghostbtn', text:'צילום קבלה', onclick: () => { const file = el('input', {type:'file', accept:'image/*', style:'display:none'}); file.addEventListener('change', () => { const f = file.files && file.files[0]; file.remove(); if (f) readPhoto(f, txt => { openOurs(); $('.sheet textarea').value = txt; }); }); document.body.append(file); file.click(); }}),
+        el('button', {type:'button', class:'ghostbtn', text:'ביטול', onclick: closeSheet})));
+  }
+  function reviewOurs(text){
+    if (!CAT.length) return toast('המחירים עוד נטענים, נסו שוב בעוד רגע.');
+    const byCode = new Map(CAT.map(it => [it[0], it]));
+    const found = [], seen = new Set();
+    text.split('\n').map(l => l.trim()).filter(l => l.length > 1 && !/סה"?כ|סה״כ|משלוח|דמי |הנחה|מע"?מ|מע״מ|קופון|תשלום|לתשלום|עודף|אשראי|ויזה|מאסטרקארד|חשבונית|מספר הזמנה|שירות/.test(l)).slice(0, 300).forEach(l => {
+      let it = null;
+      const code = (l.match(/\b(\d{7,13})\b/) || [])[1];
+      if (code) it = byCode.get(code) || byCode.get('729' + code.padStart(10, '0'));
+      if (!it) {
+        const name = l.replace(/₪|ש"ח|ש״ח|יח['׳]?|יחידות|ק"ג|ק״ג|כמות|מחיר|%|\d+([.,]\d+)?\s*(x|×|\*)?|(?<=\s|^)(גרם|גר['׳]?|ג['׳]|מ"ל|מ״ל|מל|ליטר|ל['׳])(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+        if (name.replace(/[^א-ת]/g, '').length < 3) return;
+        const want = sizeOf([0, l.replace(/["״']/g, '')]), rs = searchCat(name, true, 6);
+        const r = (want && rs.find(x => sizeOf(x.it) === want)) || rs[0]; if (r) it = r.it;
+      }
+      if (it && !seen.has(it[0])) { seen.add(it[0]); found.push({it, line: l}); }
+    });
+    if (!found.length) return showSheet('המוצרים שלנו', el('h2', {text:'לא זיהינו מוצרים'}), el('p', {text:'נסו להדביק את פירוט ההזמנה כפי שהוא, עם שורה לכל מוצר.'}), el('button', {type:'button', class:'ghostbtn', text:'סגירה', onclick: closeSheet}));
+    const boxes = found.map(f => ({f, cb: el('input', {type:'checkbox', checked: true, 'aria-label':'לשמור: ' + f.it[1]})}));
+    showSheet('המוצרים שלנו', el('h2', {text:'זיהינו ' + found.length + ' מוצרים'}),
+      el('div', {class:'small', text:'מורידים את הסימון ממה שזוהה לא נכון:'}),
+      el('div', {style:'display:flex;flex-direction:column;gap:6px;max-height:45vh;overflow:auto'}, ...boxes.map(({f, cb}) => el('label', {class:'srow'}, cb, el('span', {class:'n'}, el('b', {text: f.it[1]}), el('br'), el('small', {class:'muted', text: f.line.slice(0, 80)}))))),
+      el('div', {class:'btnrow'},
+        el('button', {type:'button', class:'cta', style:'height:52px;font-size:17px', text:'שמירה', onclick: () => {
+          let n = 0; boxes.forEach(({f, cb}) => { if (cb.checked && !FAV.has(f.it[0])) { FAV.add(f.it[0]); n++; } });
+          saveFav(); FAVIT = null; dirty = true; closeSheet(); renderSettings(); toast(n + ' מוצרים נשמרו כ"המוצרים שלנו"');
+        }}),
+        el('button', {type:'button', class:'ghostbtn', text:'ביטול', onclick: closeSheet})));
+  }
+  // for the pilot: a ready message for Claude, which fills the real cart on the computer and reports the real total
+  function claudeText(s, rows){
+    const expect = rows.reduce((a, r) => a + r.p.total, 0);
+    return 'מלא לי עגלה ב' + s.name + ' לפי הרשימה, עצור לפני התשלום, ודווח את הסכום בעגלה מול הצפי ומה התחלף:\n' +
+      rows.map(r => (r.m.mode === 'fresh' ? '≈' + +(r.m.line.qty * r.m.kg).toFixed(2) + ' ק״ג ' : r.m.line.qty + ' × ') + r.p.it[1] + (r.m.mode === 'pack' ? ' [' + r.p.it[0] + ']' : '') + ' – ' + fmt(r.p.total) + ' ₪').join('\n') +
+      '\nצפי למוצרים: ' + fmt(expect) + ' ₪ (מחירים מ־' + UPDATED + ')';
   }
   function openGuide(o, s0, rows){
     const s = {...s0, name: onlineName(s0)};
@@ -1051,12 +1179,14 @@
         const cb = el('input', {type:'checkbox', checked: on, onchange: () => { checks[k] = cb.checked; LS.set(checksKey(o), JSON.stringify(checks)); renderStore(); }});
         const name = r.m.mode === 'fresh' ? '≈' + +(r.m.line.qty * r.m.kg).toFixed(2) + ' ק״ג ' + r.p.it[1]
                                           : (r.m.line.qty !== 1 ? r.m.line.qty + ' × ' : '') + r.p.it[1];
+        const up = priceUp(r, s);
         const link = SHOP_LINK[s.id] ? el('a', {class:'golink', href: SHOP_LINK[s.id](shopQuery(r.p.it)), target:'_blank', rel:'noopener', 'aria-label':'פתיחה באתר ' + s.name + ': ' + r.p.it[1], text:'לאתר'}) : null;
         box.append(el('div', {style:'display:flex;gap:6px;align-items:center'},
-          el('label', {class:'srow', style:'flex:1;min-width:0'}, cb, pic(r.m.mode === 'pack' ? r.p.it[0] : null, r.m.line.text, true), el('span', {class:'n'}, name, r.p.promo ? ' ' : '', r.p.promo ? el('span', {class:'tag', text:'מבצע'}) : null, r.p.alt ? ' ' : '', r.p.alt ? el('span', {class:'tag', title:'המוצר שבחרנו לא נמכר כאן, זה הכי דומה', text:'חלופה'}) : null), el('span', {class:'pr', text: fmt(r.p.total) + ' ₪'})), link));
+          el('label', {class:'srow', style:'flex:1;min-width:0'}, cb, pic(r.m.mode === 'pack' ? r.p.it[0] : null, r.m.line.text, true), el('span', {class:'n'}, name, r.p.promo ? ' ' : '', r.p.promo ? el('span', {class:'tag', text:'מבצע'}) : null, r.p.alt ? ' ' : '', r.p.alt ? el('span', {class:'tag', title:'המוצר שבחרנו לא נמכר כאן, זה הכי דומה', text:'חלופה'}) : null, up ? ' ' : '', up ? el('span', {class:'tag up', text:'התייקר מ־' + fmt(up) + ' ₪'}) : null), el('span', {class:'pr', text: fmt(r.p.total) + ' ₪'})), link));
       });
     });
     if (SITE[s.id]) box.prepend(orderBox(o, s, rows, checks));
+    if (!SITE[s.id] || NO_ONLINE[s.id]) box.append(feedback(s, rows));
     // lines this option can't supply: tick them off here too, and see where to get them
     if (o.miss && o.miss.length && STORE_TAB === o.used.length - 1) {
       box.append(el('h3', {style:'margin:12px 2px 2px;font-size:14px;color:#a33a2b', text:'חסר כאן – להשלים במקום אחר'}));
@@ -1097,11 +1227,23 @@
     const f = LS.get('fixed');
     $('#set-fixed-sub').textContent = f == null ? 'עוד לא נשמרה' : parseList(f).length + ' מוצרים · נטענת בכפתור במסך הרשימה';
     $('#set-choices-sub').textContent = Object.keys(CHOICES).length + ' מוצרים';
+    $('#set-ours-sub').textContent = FAV.size ? FAV.size + ' מוצרים · מועדפים כשכותבים רק שם כללי' : 'עוד לא יובאו';
+    $('#set-ours-clear').hidden = !FAV.size;
+    const db = $('#set-disc'); db.textContent = '';
+    const chains = [...new Set(STORES.map(chainOf).filter(Boolean))];
+    chains.forEach(c => {
+      const inp = el('input', {type:'number', inputmode:'decimal', min:'0', max:'30', step:'0.5', style:'width:80px', value: SET.disc && SET.disc[c] ? String(SET.disc[c]) : '', placeholder:'0', 'aria-label':'הנחה אישית באחוזים ב' + c,
+        onchange: () => { const v = Math.min(30, Math.max(0, parseFloat(String(inp.value).replace(',', '.')) || 0)); SET.disc = Object.assign({}, SET.disc, {[c]: v}); saveSet(); OPTIONS = []; inp.value = v ? String(v) : ''; }});
+      db.append(el('label', {class:'rowi'}, el('span', {class:'t'}, el('b', {text: c})), el('span', {style:'display:flex;align-items:center;gap:6px'}, inp, el('span', {text:'%'}))));
+    });
+    if (!chains.length) db.append(el('div', {class:'small muted', style:'padding:10px 14px', text:'המחירים עוד נטענים.'}));
   }
   $('#set-club').addEventListener('change', e => { SET.club = e.target.checked; saveSet(); OPTIONS = []; dirty = true; });
   $('#set-img').addEventListener('change', e => { SET.img = e.target.checked; saveSet(); });
   $('#set-kosher').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SET.kosher = b.dataset.k; saveSet(); renderSettings(); });
   $('#set-fixed-save').addEventListener('click', () => { LS.set('fixed', listText()); renderSettings(); toast('הרשימה הנוכחית נשמרה כרשימה הקבועה.'); });
+  $('#set-ours-add').addEventListener('click', openOurs);
+  $('#set-ours-clear').addEventListener('click', () => { FAV = new Set(); saveFav(); FAVIT = null; dirty = true; renderSettings(); toast('"המוצרים שלנו" נמחקו מהטלפון.'); });
   $('#set-choices-clear').addEventListener('click', () => { CHOICES = {}; saveChoices(); dirty = true; renderSettings(); toast('בחירות המותג אופסו.'); });
 
   // ---------- sharing ----------
@@ -1182,7 +1324,7 @@
     if (!$('#v-list').hidden) renderList();
     fetch(region === 'tzur' ? 'catalog.json' : 'catalog-' + region + '.json', {cache:'no-cache'}).then(r => r.json()).then(d => {
       if (REGION !== region) return;
-      CAT = d.items; UPDATED = d.updated; REPORT = d.report || {};
+      CAT = d.items; FAVIT = null; UPDATED = d.updated; REPORT = d.report || {};
       STORES = d.meta ? d.meta.map(m => Object.assign({fee:0, min:0}, m)) : d.stores.map(id => META[id]).filter(Boolean);
       if (d.areas) AREAS = d.areas.map(([id, label, sub]) => ({id, label, sub}));
       dirty = true; OPTIONS = [];
