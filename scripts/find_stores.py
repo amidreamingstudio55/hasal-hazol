@@ -23,7 +23,7 @@ def cerberus_stores(user, password=''):
     return stores_xml(U.get(op, base + '/file/d/' + names[-1])) if names else ''
 
 words = sys.argv[1:]
-for chain, user in (('RamiLevi', 'RamiLevi'), ('osherad', 'osherad'), ('yohananof', 'yohananof'), ('Keshet', 'Keshet'), ('TivTaam', 'TivTaam')):
+for chain, user in (('RamiLevi', 'RamiLevi'), ('osherad', 'osherad'), ('yohananof', 'yohananof'), ('Keshet', 'Keshet'), ('TivTaam', 'TivTaam'), ('Stop_Market', 'Stop_Market'), ('politzer', 'politzer'), ('freshmarket', 'freshmarket')):
     try:
         x = stores_xml(cerberus_stores(user).encode()) if False else cerberus_stores(user)
     except Exception as e:
