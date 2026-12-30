@@ -53,6 +53,10 @@ STORES = [
     ('RN', 'cerberus', {'user': 'RamiLevi', 'store': '031'}, {'name': 'רמי לוי נתיבות (צומת בית הגדי)', 'mode': 'store', 'area': 'negev'}),
     ('RF', 'cerberus', {'user': 'RamiLevi', 'store': '069'}, {'name': 'רמי לוי אופקים', 'mode': 'store', 'area': 'negev'}),
     ('YN', 'cerberus', {'user': 'yohananof', 'store': '009'}, {'name': 'יוחננוף נתיבות', 'mode': 'store', 'area': 'negev'}),
+    # Modiin (store ids from the chains' Stores files, 30/12/2026)
+    ('RM', 'cerberus', {'user': 'RamiLevi', 'store': '010'}, {'name': 'רמי לוי מודיעין (שילת)', 'mode': 'store', 'area': 'modiin'}),
+    ('YM', 'cerberus', {'user': 'yohananof', 'store': '017'}, {'name': 'יוחננוף מודיעין ישפרו', 'mode': 'store', 'area': 'modiin'}),
+    ('YC', 'cerberus', {'user': 'yohananof', 'store': '018'}, {'name': 'יוחננוף מודיעין כרמים', 'mode': 'store', 'area': 'modiin'}),
 ]
 # each region gets its own catalog file; the site picks one by the town in the address
 REGIONS = {
@@ -74,6 +78,9 @@ REGIONS = {
     'krayot': {'file': 'catalog-krayot.json', 'stores': ['SH', 'CO', 'TO', 'DB', 'RK', 'OK', 'YK', 'KK'],
                'areas': [['delivery', 'משלוח או איסוף עצמי', 'שופרסל, קרפור, טיב טעם'],
                          ['krayot', 'קנייה בסניפים בקריות', 'סאלח דבאח, רמי לוי, אושר עד, יוחננוף, קשת טעמים']]},
+    'modiin': {'file': 'catalog-modiin.json', 'stores': ['SH', 'CO', 'TO', 'RM', 'YM', 'YC'],
+               'areas': [['delivery', 'משלוח עד הבית', 'שופרסל, קרפור, טיב טעם'],
+                         ['modiin', 'קנייה בסניפים במודיעין', 'רמי לוי שילת, יוחננוף ישפרו, יוחננוף כרמים']]},
     'eshkol': {'file': 'catalog-eshkol.json', 'stores': ['SH', 'RN', 'RF', 'YN'],
                'areas': [['delivery', 'משלוח עד הבית', 'שופרסל אונליין (עוד לא בדקנו אם מגיעה לכל יישוב)'],
                          ['negev', 'קנייה בנתיבות ובאופקים', 'רמי לוי נתיבות, רמי לוי אופקים, יוחננוף נתיבות']]},
