@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>הצטרפות לניסוי – הסל הזול</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f8f4ee">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--bg:#f8f4ee;--panel:#fff;--ink:#2a211c;--muted:#635850;--line:#e6ddd2;--accent:#8a4a2b;--accent-dark:#6a381f;--accent-soft:#f7ece2;--info:#2a57b5;--bad:#a33a2b;--wa:#1f8f4e;--body:"Assistant","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#ece5db;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45}
+main{max-width:480px;margin:0 auto;background:var(--bg);min-height:100vh;padding:20px 16px 40px}
+h1{font-size:26px;margin:0 0 4px;font-weight:800}
+.lead{color:var(--muted);margin:0 0 18px}
+fieldset{border:0;margin:0 0 14px;padding:14px;background:var(--panel);border-radius:16px;box-shadow:0 1px 2px rgba(42,33,28,.06)}
+legend{font-weight:800;font-size:17px;padding:0;margin-bottom:8px;float:right;width:100%}
+legend small{font-weight:400;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;clear:both}
+.opts label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:2px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;font-weight:600}
+.opts input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+.opts label:has(input:checked){border-color:var(--accent);background:var(--accent-soft);color:var(--accent-dark)}
+input[type=text],textarea{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--panel);font:inherit;color:inherit;clear:both}
+textarea{min-height:90px}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:16px}
+.consent input{width:22px;height:22px;margin-top:2px;accent-color:var(--accent);flex:none}
+button{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--wa);color:#fff;font:inherit;font-size:19px;font-weight:800;cursor:pointer;margin-top:6px}
+.err{color:var(--bad);font-weight:700;min-height:1.4em;margin:8px 0 0}
+.note{color:var(--muted);font-size:15px;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+  <h1>הצטרפות לניסוי של "הסל הזול"</h1>
+  <p class="lead">אפליקציה שמוצאת איפה סל הקניות שלכם הכי זול, כולל משלוח. שתי דקות של שאלות, כדי שנכין את האפליקציה לאזור ולסופרים שלכם.</p>
+  <form id="f" novalidate>
+    <fieldset>
+      <legend><label for="name">איך לקרוא לך?</label></legend>
+      <input type="text" id="name" autocomplete="given-name" maxlength="40" placeholder="שם פרטי או כינוי">
+    </fieldset>
+    <fieldset>
+      <legend><label for="town">באיזה יישוב, ואם אפשר שכונה, אתם גרים? *</label></legend>
+      <input type="text" id="town" maxlength="60" placeholder="למשל: מודיעין, או ירושלים – קריית יובל" required aria-required="true">
+    </fieldset>
+    <fieldset data-name="איך קונים" data-multi>
+      <legend>איך אתם קונים בדרך כלל? <small>(אפשר כמה)</small></legend>
+      <div class="opts">
+        <label><input type="checkbox" value="משלוח הביתה">משלוח הביתה</label>
+        <label><input type="checkbox" value="איסוף עצמי">איסוף עצמי</label>
+        <label><input type="checkbox" value="קנייה בסניף">קנייה בסניף</label>
+      </div>
+    </fieldset>
+    <fieldset data-name="רשתות" data-multi>
+      <legend>באילו רשתות אתם קונים? <small>(אפשר כמה)</small></legend>
+      <div class="opts">
+        <label><input type="checkbox" value="שופרסל">שופרסל</label>
+        <label><input type="checkbox" value="רמי לוי">רמי לוי</label>
+        <label><input type="checkbox" value="קרפור">קרפור</label>
+        <label><input type="checkbox" value="ויקטורי">ויקטורי</label>
+        <label><input type="checkbox" value="אושר עד">אושר עד</label>
+        <label><input type="checkbox" value="יוחננוף">יוחננוף</label>
+        <label><input type="checkbox" value="חצי חינם">חצי חינם</label>
+        <label><input type="checkbox" value="טיב טעם">טיב טעם</label>
+        <label><input type="checkbox" value="יינות ביתן">יינות ביתן</label>
+        <label><input type="checkbox" value="מחסני השוק">מחסני השוק</label>
+      </div>
+      <input type="text" id="chain-other" maxlength="60" placeholder="רשת אחרת או סופר שכונתי" style="margin-top:8px" aria-label="רשת אחרת או סופר שכונתי">
+    </fieldset>
+    <fieldset data-name="תדירות">
+      <legend>כמה פעמים בחודש אתם עושים קנייה גדולה?</legend>
+      <div class="opts">
+        <label><input type="radio" name="freq" value="פעם-פעמיים">פעם-פעמיים</label>
+        <label><input type="radio" name="freq" value="3 עד 4">3 עד 4</label>
+        <label><input type="radio" name="freq" value="5 ומעלה">5 ומעלה</label>
+      </div>
+    </fieldset>
+    <fieldset data-name="גודל סל">
+      <legend>כמה עולה קנייה גדולה בערך?</legend>
+      <div class="opts">
+        <label><input type="radio" name="size" value="עד 300 ₪">עד 300 ₪</label>
+        <label><input type="radio" name="size" value="300 עד 600 ₪">300 עד 600 ₪</label>
+        <label><input type="radio" name="size" value="מעל 600 ₪">מעל 600 ₪</label>
+      </div>
+    </fieldset>
+    <fieldset data-name="כשרות">
+      <legend>כשרות</legend>
+      <div class="opts">
+        <label><input type="radio" name="kosher" value="לא משנה">לא משנה</label>
+        <label><input type="radio" name="kosher" value="רגילה">רגילה</label>
+        <label><input type="radio" name="kosher" value="מהדרין">מהדרין</label>
+        <label><input type="radio" name="kosher" value="בד&quot;ץ">בד"ץ</label>
+      </div>
+    </fieldset>
+    <fieldset data-name="הכי חשוב" data-multi>
+      <legend>מה הכי חשוב לך בקנייה? <small>(עד שניים)</small></legend>
+      <div class="opts">
+        <label><input type="checkbox" value="המחיר">המחיר</label>
+        <label><input type="checkbox" value="לחסוך זמן">לחסוך זמן</label>
+        <label><input type="checkbox" value="מותגים שאני רגיל/ה אליהם">מותגים שאני רגיל/ה אליהם</label>
+        <label><input type="checkbox" value="משלוח זול או חינם">משלוח זול או חינם</label>
+        <label><input type="checkbox" value="פירות וירקות טובים">פירות וירקות טובים</label>
+      </div>
+    </fieldset>
+    <fieldset data-name="טלפון">
+      <legend>איזה טלפון יש לך?</legend>
+      <div class="opts">
+        <label><input type="radio" name="phone" value="אנדרואיד">אנדרואיד</label>
+        <label><input type="radio" name="phone" value="אייפון">אייפון</label>
+      </div>
+    </fieldset>
+    <fieldset data-name="קנייה הבאה">
+      <legend>מתי הקנייה הגדולה הבאה שלכם?</legend>
+      <div class="opts">
+        <label><input type="radio" name="next" value="השבוע">השבוע</label>
+        <label><input type="radio" name="next" value="בשבועיים הקרובים">בשבועיים הקרובים</label>
+        <label><input type="radio" name="next" value="עוד לא יודע/ת">עוד לא יודע/ת</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend><label for="notes">משהו שחשוב שנדע? <small>(סופר שאתם אוהבים, מה מעצבן אתכם היום בקניות. אין צורך לפרט מידע רפואי)</small></label></legend>
+      <textarea id="notes" maxlength="400"></textarea>
+    </fieldset>
+    <fieldset>
+      <label class="consent"><input type="checkbox" id="ok">אני מסכים/ה שמשה יחזור אליי בווטסאפ, ושהתשובות ישמשו רק לניסוי של "הסל הזול".</label>
+    </fieldset>
+    <button type="submit">שליחה בווטסאפ</button>
+    <p class="err" id="err" role="alert" aria-live="assertive"></p>
+    <p class="note">התשובות לא נשמרות באתר. בלחיצה נפתחת הודעת ווטסאפ מוכנה למשה, ואתם שולחים אותה בעצמכם.</p>
+  </form>
+</main>
+<script src="join.js"></script>
+</body>
+</html>
