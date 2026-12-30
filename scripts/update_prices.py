@@ -38,6 +38,7 @@ STORES = [
     # Jerusalem: the Talpiot branches, ~10 minutes from Gilo (store ids from the chains' Stores files, 15/11/2026)
     ('RJ', 'cerberus', {'user': 'RamiLevi', 'store': '001'}, {'name': 'רמי לוי תלפיות', 'mode': 'store', 'area': 'jlm'}),
     ('OT', 'cerberus', {'user': 'osherad', 'store': '026'}, {'name': 'אושר עד תלפיות', 'mode': 'store', 'area': 'jlm'}),
+    ('SJ', 'shufersal', {'store': '45'}, {'name': 'שופרסל דיל תלפיות', 'mode': 'store', 'area': 'jlm'}),
     # Afula
     ('RA', 'cerberus', {'user': 'RamiLevi', 'store': '011'}, {'name': 'רמי לוי עפולה', 'mode': 'store', 'area': 'afula'}),
     ('OF', 'cerberus', {'user': 'osherad', 'store': '019'}, {'name': 'אושר עד עפולה', 'mode': 'store', 'area': 'afula'}),
@@ -69,9 +70,9 @@ REGIONS = {
     'rishon': {'file': 'catalog-rishon.json', 'stores': ['SH', 'CO', 'HH', 'TO', 'SD', 'RR', 'OR', 'YR', 'KR', 'CR'],
                'areas': [['delivery', 'משלוח עד הבית', 'שופרסל, חצי חינם, טיב טעם, קרפור'],
                          ['rishon', 'קנייה בסניפים בראשון לציון', 'שופרסל דיל, רמי לוי, אושר עד, יוחננוף, קשת טעמים, קרפור']]},
-    'jlm': {'file': 'catalog-jlm.json', 'stores': ['SH', 'CO', 'TO', 'RJ', 'OT', 'YO'],
+    'jlm': {'file': 'catalog-jlm.json', 'stores': ['SH', 'CO', 'TO', 'RJ', 'OT', 'YO', 'SJ'],
             'areas': [['delivery', 'משלוח או איסוף עצמי', 'שופרסל, קרפור, טיב טעם'],
-                      ['jlm', 'קנייה בסניפים בתלפיות', 'רמי לוי, אושר עד, יוחננוף']]},
+                      ['jlm', 'קנייה בסניפים בתלפיות', 'שופרסל דיל, רמי לוי, אושר עד, יוחננוף']]},
     'afula': {'file': 'catalog-afula.json', 'stores': ['SH', 'CO', 'TO', 'RA', 'OF', 'YA', 'KA'],
               'areas': [['delivery', 'משלוח או איסוף עצמי', 'שופרסל, קרפור, טיב טעם'],
                         ['afula', 'קנייה בסניפים בעפולה', 'רמי לוי, אושר עד, יוחננוף, קשת טעמים']]},
