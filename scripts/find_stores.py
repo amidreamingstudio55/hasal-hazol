@@ -23,6 +23,18 @@ def cerberus_stores(user, password=''):
     return stores_xml(U.get(op, base + '/file/d/' + names[-1])) if names else ''
 
 words = sys.argv[1:]
+try:
+    op = U.opener()
+    html = U.get(op, 'https://prices.shufersal.co.il/FileObject/UpdateCategory?catID=5&storeId=0').decode('utf-8', 'replace')
+    links = re.findall(r'href="(https://[^"]+\.(?:gz|xml)[^"]*)"', html)
+    x = stores_xml(U.get(op, links[0].replace('&amp;', '&'))) if links else ''
+    for blk in re.findall(r'<STORE>(.*?)</STORE>', x, re.S | re.I):
+        t = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' | ', blk))
+        if any(w in t for w in words):
+            sid = (re.search(r'<STOREID>\s*(\d+)', blk, re.I) or [None, '?'])[1]
+            print('Shufersal', sid, t[:220])
+except Exception as e:
+    print('Shufersal error', e)
 for chain, user in (('RamiLevi', 'RamiLevi'), ('osherad', 'osherad'), ('yohananof', 'yohananof'), ('Keshet', 'Keshet'), ('TivTaam', 'TivTaam'), ('Stop_Market', 'Stop_Market'), ('politzer', 'politzer'), ('freshmarket', 'freshmarket')):
     try:
         x = stores_xml(cerberus_stores(user).encode()) if False else cerberus_stores(user)
