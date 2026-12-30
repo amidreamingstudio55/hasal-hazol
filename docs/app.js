@@ -992,9 +992,7 @@
       el('div', {class:'small', text:'האתר של ' + s.name + ' לא מקבל רשימה מודבקת, אז נעבור יחד מוצר אחר מוצר: כל לחיצה פותחת את המוצר הבא באתר, מוסיפים לעגלה וחוזרים לכאן.'}));
     box.append(el('button', {type:'button', class: qk ? 'ghostbtn' : 'cta', style:'height:48px;font-size:16px', text: (qk ? 'או: ' : '') + 'מילוי מוצר אחר מוצר' + (left.length < rows.length ? ' (נשארו ' + left.length + ')' : ''), onclick: () => openGuide(o, s0, rows)}),
       el('div', {class:'small muted', text:'בסוף בוחרים מועד משלוח ומשלמים באתר הרשת. בפעם הראשונה צריך להתחבר שם לחשבון, והטלפון זוכר.'}),
-      howTo(s, !!qk),
-      el('button', {type:'button', class:'link', style:'align-self:flex-start;min-height:44px', text:'העתקה למילוי עגלה ובדיקת מחיר עם Claude (ניסיוני)', onclick: () => copyText(claudeText(s, rows)).then(ok => toast(ok ? 'הועתק. מדביקים בשיחה עם Claude במחשב.' : 'ההעתקה לא הצליחה'))}),
-      feedback(s, rows));
+      howTo(s, !!qk), feedback(s, rows));
     return box;
   }
   // the full walk-through, from the list to a booked delivery
@@ -1115,13 +1113,6 @@
           saveFav(); FAVIT = null; dirty = true; closeSheet(); renderSettings(); toast(n + ' מוצרים נשמרו כ"המוצרים שלנו"');
         }}),
         el('button', {type:'button', class:'ghostbtn', text:'ביטול', onclick: closeSheet})));
-  }
-  // for the pilot: a ready message for Claude, which fills the real cart on the computer and reports the real total
-  function claudeText(s, rows){
-    const expect = rows.reduce((a, r) => a + r.p.total, 0);
-    return 'מלא לי עגלה ב' + s.name + ' לפי הרשימה, עצור לפני התשלום, ודווח את הסכום בעגלה מול הצפי ומה התחלף:\n' +
-      rows.map(r => (r.m.mode === 'fresh' ? '≈' + +(r.m.line.qty * r.m.kg).toFixed(2) + ' ק״ג ' : r.m.line.qty + ' × ') + r.p.it[1] + (r.m.mode === 'pack' ? ' [' + r.p.it[0] + ']' : '') + ' – ' + fmt(r.p.total) + ' ₪').join('\n') +
-      '\nצפי למוצרים: ' + fmt(expect) + ' ₪ (מחירים מ־' + UPDATED + ')';
   }
   function openGuide(o, s0, rows){
     const s = {...s0, name: onlineName(s0)};
