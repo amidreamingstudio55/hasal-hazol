@@ -60,6 +60,10 @@ STORES = [
     ('OK', 'cerberus', {'user': 'osherad', 'store': '005'}, {'name': 'אושר עד קריית ביאליק', 'mode': 'store', 'area': 'krayot'}),
     ('YK', 'cerberus', {'user': 'yohananof', 'store': '013'}, {'name': 'יוחננוף חוצות המפרץ', 'mode': 'store', 'area': 'krayot'}),
     ('KK', 'cerberus', {'user': 'Keshet', 'store': '016'}, {'name': 'קשת טעמים קריית חיים', 'mode': 'store', 'area': 'krayot'}),
+    # Acre (31/12/2026, for a tester there)
+    ('SA', 'shufersal', {'store': '319'}, {'name': 'שופרסל שלי עכו', 'mode': 'store', 'area': 'akko'}),
+    ('KC', 'cerberus', {'user': 'Keshet', 'store': '021'}, {'name': 'קשת טעמים עכו', 'mode': 'store', 'area': 'akko'}),
+    ('VA', 'laib', {'code': '7290696200003001025'}, {'name': 'ויקטורי עכו', 'mode': 'store', 'area': 'akko'}),  # from Moshe's computer
     # Eshkol / Netivot / Ofakim (store ids from the chains' Stores files, 30/12/2026)
     ('RN', 'cerberus', {'user': 'RamiLevi', 'store': '031'}, {'name': 'רמי לוי נתיבות (צומת בית הגדי)', 'mode': 'store', 'area': 'negev'}),
     ('RF', 'cerberus', {'user': 'RamiLevi', 'store': '069'}, {'name': 'רמי לוי אופקים', 'mode': 'store', 'area': 'negev'}),
@@ -90,9 +94,10 @@ REGIONS = {
     'afula': {'file': 'catalog-afula.json', 'stores': ['SH', 'CO', 'TO', 'RA', 'OF', 'YA', 'KA'],
               'areas': [['delivery', 'משלוח או איסוף עצמי', 'שופרסל, קרפור, טיב טעם'],
                         ['afula', 'קנייה בסניפים בעפולה', 'רמי לוי, אושר עד, יוחננוף, קשת טעמים']]},
-    'krayot': {'file': 'catalog-krayot.json', 'stores': ['SH', 'CO', 'TO', 'DB', 'RK', 'OK', 'YK', 'KK'],
+    'krayot': {'file': 'catalog-krayot.json', 'stores': ['SH', 'CO', 'TO', 'DB', 'RK', 'OK', 'YK', 'KK', 'SA', 'KC', 'VA'],
                'areas': [['delivery', 'משלוח או איסוף עצמי', 'שופרסל, קרפור, טיב טעם'],
-                         ['krayot', 'קנייה בסניפים בקריות', 'סאלח דבאח, רמי לוי, אושר עד, יוחננוף, קשת טעמים']]},
+                         ['krayot', 'קנייה בסניפים בקריות', 'סאלח דבאח, רמי לוי, אושר עד, יוחננוף, קשת טעמים'],
+                         ['akko', 'קנייה בסניפים בעכו', 'שופרסל שלי, קשת טעמים, ויקטורי']]},
     'modiin': {'file': 'catalog-modiin.json', 'stores': ['SH', 'CO', 'TO', 'RM', 'YM', 'YC'],
                'areas': [['delivery', 'משלוח עד הבית', 'שופרסל, קרפור, טיב טעם'],
                          ['modiin', 'קנייה בסניפים במודיעין', 'רמי לוי שילת, יוחננוף ישפרו, יוחננוף כרמים']]},

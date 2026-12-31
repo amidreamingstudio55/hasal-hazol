@@ -55,6 +55,15 @@
       near: [['ok','רמי לוי עפולה','יהושע חנקין 14'], ['ok','אושר עד עפולה','חיים לסקוב'], ['ok','יוחננוף עפולה','קהילת ציון 30'], ['ok','קשת טעמים עפולה','האומן 3']]
     },
     // checked 21/11/2026 on each chain's site (delivery areas, pickup branches) for Kiryat Bialik
+    'עכו': {
+      region: 'krayot',
+      deliv: [['q','שופרסל אונליין','לא נבדק אם משלחת לעכו'],
+              ['q','קרפור אונליין','לא נבדק אם משלחת לעכו'],
+              ['q','טיב טעם אונליין','לא נבדק אם משלחת לעכו · לא כשר'],
+              ['q','רמי לוי אונליין','לא נבדק אם משלחת לעכו · המחירים לפי סניף עין המפרץ'],
+              ['no','אושר עד','אין הזמנה אונליין']],
+      near: [['ok','רמי לוי עין המפרץ','בוליטמור 2'], ['ok','שופרסל שלי עכו','משה שפירא 28'], ['ok','קשת טעמים עכו','החרושת 2'], ['ok','ויקטורי עכו',''], ['ok','אושר עד קריית ביאליק','הנס מולר 6']]
+    },
     'קריית ביאליק': {
       region: 'krayot',
       deliv: [['ok','שופרסל אונליין','משלוח 35.90 ₪','איסוף עצמי מדרך עכו 192, קריית ביאליק (15 ₪)'],
@@ -531,7 +540,7 @@
   TOWNS['מושב ישע'] = TOWNS['ישע'];
   TOWNS['מודיעין מכבים רעות'] = TOWNS['מודיעין'];
   TOWNS['ירושלים פסגת זאב'] = TOWNS['פסגת זאב'];
-  const ONLINE = {SH:'שופרסל', SD:'שופרסל', SJ:'שופרסל', SN:'סופר ספיר', SZ:'סופר ספיר', SP:'שופרסל', M2:'מעיין 2000', CO:'קרפור', CB:'קרפור', CR:'קרפור', RL:'רמי לוי', RR:'רמי לוי', VI:'ויקטורי', HH:'חצי חינם', TO:'טיב טעם', YO:'יוחננוף', YR:'יוחננוף', OA:'אושר עד', OR:'אושר עד', KT:'קשת', KR:'קשת', DB:'סאלח דבאח'};
+  const ONLINE = {SH:'שופרסל', SD:'שופרסל', SJ:'שופרסל', SN:'סופר ספיר', SZ:'סופר ספיר', SP:'שופרסל', SA:'שופרסל', KC:'קשת', VA:'ויקטורי', M2:'מעיין 2000', CO:'קרפור', CB:'קרפור', CR:'קרפור', RL:'רמי לוי', RR:'רמי לוי', VI:'ויקטורי', HH:'חצי חינם', TO:'טיב טעם', YO:'יוחננוף', YR:'יוחננוף', OA:'אושר עד', OR:'אושר עד', KT:'קשת', KR:'קשת', DB:'סאלח דבאח'};
   function delivFor(s){
     const town = TOWNS[SET.city], chain = ONLINE[s.id];
     if (!town || !chain) return null;
@@ -1011,7 +1020,7 @@
   // chains whose website has no online shop at all (checked 11/2026)
   const NO_ONLINE = {OA:1, OR:1, DB:1};
   // branches added for more towns: each behaves like its chain's first branch (site, online shop, how to order)
-  const ALIAS = {SJ:'SH', SP:'SH', RT:'RL', RE:'RL', RM:'RL', YM:'YO', YC:'YO', RN:'RL', RF:'RL', YN:'YO', RJ:'RL', RA:'RL', RK:'RL', OT:'OA', OF:'OA', OK:'OA', YA:'YO', YK:'YO', KA:'KT', KK:'KT'};
+  const ALIAS = {SJ:'SH', SP:'SH', SA:'SH', KC:'KT', VA:'VI', RT:'RL', RE:'RL', RM:'RL', YM:'YO', YC:'YO', RN:'RL', RF:'RL', YN:'YO', RJ:'RL', RA:'RL', RK:'RL', OT:'OA', OF:'OA', OK:'OA', YA:'YO', YK:'YO', KA:'KT', KK:'KT'};
   for (const [a, b] of Object.entries(ALIAS)) {
     if (SITE[b]) SITE[a] = SITE[b]; if (SHOP_LINK[b]) SHOP_LINK[a] = SHOP_LINK[b]; if (ONLINE[b]) ONLINE[a] = ONLINE[b];
     if (QUICK[b]) QUICK[a] = QUICK[b]; if (NO_ONLINE[b]) NO_ONLINE[a] = 1;
