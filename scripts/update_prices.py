@@ -26,6 +26,8 @@ STORES = [
     ('YO', 'cerberus', {'user': 'yohananof', 'store': '020'}, {'name': 'יוחננוף תלפיות', 'mode': 'store', 'area': 'jlm'}),
     ('KT', 'cerberus', {'user': 'Keshet', 'store': '010'}, {'name': 'קשת טעמים גבעת רם', 'mode': 'store', 'area': 'jlm'}),
     ('MH', 'laib', {'code': '7290661400001001267'}, {'name': 'מחסני השוק צור הדסה', 'mode': 'store', 'area': 'local'}),
+    ('SZ', 'bina', {'host': 'supersapir', 'store': '050'}, {'name': 'סופר ספיר צור הדסה', 'mode': 'store', 'area': 'local'}),
+    ('RE', 'cerberus', {'user': 'RamiLevi', 'store': '023'}, {'name': 'רמי לוי גוש עציון', 'mode': 'store', 'area': 'etzion'}),
     # Rishon LeZion area
     ('HH', 'hazi', {'store': '103'}, {'name': 'חצי חינם אונליין', 'mode': 'delivery', 'fee': 35.9, 'min': 500, 'area': 'delivery', 'note': 'משלוח באזור המרכז'}),
     ('TO', 'cerberus', {'user': 'TivTaam', 'store': '514'}, {'name': 'טיב טעם אונליין', 'mode': 'delivery', 'fee': 29.9, 'min': 250, 'area': 'delivery', 'note': 'דמי המשלוח הם הערכה'}),
@@ -62,11 +64,12 @@ STORES = [
 ]
 # each region gets its own catalog file; the site picks one by the town in the address
 REGIONS = {
-    'tzur': {'file': 'catalog.json', 'stores': ['SH', 'CO', 'VI', 'CB', 'RL', 'OA', 'YO', 'KT', 'MH'],
+    'tzur': {'file': 'catalog.json', 'stores': ['SH', 'CO', 'VI', 'CB', 'RL', 'OA', 'YO', 'KT', 'MH', 'SZ', 'RE'],
              'areas': [['delivery', 'משלוח עד הבית', 'שופרסל אונליין, קרפור אונליין'],
-                       ['local', 'קנייה בצור הדסה', 'מחסני השוק, כשהיא מפרסמת מחירים'],
+                       ['local', 'קנייה בצור הדסה', 'מחסני השוק, סופר ספיר'],
                        ['bs', 'קנייה או איסוף בבית שמש', 'קרפור היפר'],
                        ['beitar', 'קנייה בביתר עילית', 'רמי לוי, אושר עד'],
+                       ['etzion', 'קנייה בגוש עציון', 'רמי לוי צומת הגוש'],
                        ['jlm', 'קנייה בירושלים', 'יוחננוף תלפיות, קשת טעמים']]},
     'rishon': {'file': 'catalog-rishon.json', 'stores': ['SH', 'CO', 'HH', 'TO', 'SD', 'RR', 'OR', 'YR', 'KR', 'CR'],
                'areas': [['delivery', 'משלוח עד הבית', 'שופרסל, חצי חינם, טיב טעם, קרפור'],

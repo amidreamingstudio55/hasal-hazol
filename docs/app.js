@@ -79,7 +79,7 @@
     'צור הדסה': {
       region: 'tzur',
       deliv: [['ok','שופרסל אונליין','משלוח 35.90 ₪'], ['ok','קרפור אונליין','משלוח 35.90 ₪'], ['ok','רמי לוי אונליין','משלוח 35.90 ₪ · המחירים לפי סניף ביתר עילית'], ['no','חצי חינם','לא משלחת לצור הדסה']],
-      near: [['ok','מחסני השוק צור הדסה','בישוב'], ['ok','קרפור היפר בית שמש','קנייה בסניף'], ['ok','רמי לוי · אושר עד ביתר עילית','קנייה בסניף'], ['ok','יוחננוף · קשת טעמים ירושלים','קנייה בסניף']]
+      near: [['ok','מחסני השוק · סופר ספיר צור הדסה','בישוב'], ['ok','קרפור היפר בית שמש','קנייה בסניף'], ['ok','רמי לוי · אושר עד ביתר עילית','קנייה בסניף'], ['ok','רמי לוי גוש עציון','צומת הגוש · קנייה בסניף'], ['ok','יוחננוף · קשת טעמים ירושלים','קנייה בסניף']]
     }
   };
   // each chain's own website (online ordering, or the chain's site for in-store chains)
@@ -203,7 +203,7 @@
   const iconEl = k => { const s = el('span', {style:'display:flex;flex:none'}); s.innerHTML = ICON[k]; return s; };
 
   // ---------- state ----------
-  let SET = Object.assign({city:'צור הדסה', street:'', num:'', club:true, img:true, kosher:'regular', areas:{delivery:true, local:true, bs:true, beitar:true, jlm:true}}, LS.json('settings', {}));
+  let SET = Object.assign({city:'צור הדסה', street:'', num:'', club:true, img:true, kosher:'regular', areas:{delivery:true, local:true, bs:true, beitar:true, etzion:true, jlm:true}}, LS.json('settings', {}));
   const saveSet = () => LS.set('settings', JSON.stringify(SET));
   // remembered choices: product name -> barcode, 'cheapest' or 'fresh'. Built without a prototype, and
   // anything else (a shared link is written by someone else) is dropped.
@@ -505,7 +505,7 @@
   TOWNS['קרית ביאליק'] = TOWNS['קריית ביאליק'];  // common spelling
   TOWNS['מושב ישע'] = TOWNS['ישע'];
   TOWNS['מודיעין מכבים רעות'] = TOWNS['מודיעין'];
-  const ONLINE = {SH:'שופרסל', SD:'שופרסל', SJ:'שופרסל', SN:'סופר ספיר', CO:'קרפור', CB:'קרפור', CR:'קרפור', RL:'רמי לוי', RR:'רמי לוי', VI:'ויקטורי', HH:'חצי חינם', TO:'טיב טעם', YO:'יוחננוף', YR:'יוחננוף', OA:'אושר עד', OR:'אושר עד', KT:'קשת', KR:'קשת', DB:'סאלח דבאח'};
+  const ONLINE = {SH:'שופרסל', SD:'שופרסל', SJ:'שופרסל', SN:'סופר ספיר', SZ:'סופר ספיר', CO:'קרפור', CB:'קרפור', CR:'קרפור', RL:'רמי לוי', RR:'רמי לוי', VI:'ויקטורי', HH:'חצי חינם', TO:'טיב טעם', YO:'יוחננוף', YR:'יוחננוף', OA:'אושר עד', OR:'אושר עד', KT:'קשת', KR:'קשת', DB:'סאלח דבאח'};
   function delivFor(s){
     const town = TOWNS[SET.city], chain = ONLINE[s.id];
     if (!town || !chain) return null;
@@ -523,7 +523,7 @@
         const min = s.min && sub < s.min ? ' · חסרים ' + fmt(s.min - sub) + ' ₪ למינימום' : (s.min ? ' · מינימום ' + s.min + ' ₪ ✓' : '');
         return {ok: !(d && d.st === 'q'), site: s.id, name: s.name, t: '🚚 ' + pre + (d && d.st === 'q' ? 'משלוח (עוד לא בדקנו לישוב שלכם)' : 'יש משלוח עד הבית ל' + SET.city + ' ✓') + ' · ' + fmt(s.fee) + ' ₪' + min + (d && d.pickup ? ' · או ' + d.pickup : '') + (d && /לא כשר/.test(d.note) ? ' · לא כשר' : '')};
       }
-      if (d && d.st === 'ok') return {ok: true, site: ({CB:'CO', CR:'CO', RR:'RL', SD:'SH', SJ:'SH', RJ:'RL', RG:'RL', RA:'RL', RK:'RL', YA:'YO', YK:'YO', KA:'KT', KK:'KT'})[s.id] || s.id, name: d.name, t: '🚚 ' + pre + 'יש משלוח ל' + SET.city + ' ✓ דרך ' + d.name + (d.fee ? ' · +' + fmt(d.fee) + ' ₪ = ' + fmt(sub + d.fee) + ' ₪' : '') + (/שונים/.test(d.note) ? ' · המחירים באתר עשויים להיות שונים מהסניף' : '') + (/לא כשר/.test(d.note) ? ' · לא כשר' : '')};
+      if (d && d.st === 'ok') return {ok: true, site: ({CB:'CO', CR:'CO', RR:'RL', SD:'SH', SJ:'SH', RE:'RL', RJ:'RL', RG:'RL', RA:'RL', RK:'RL', YA:'YO', YK:'YO', KA:'KT', KK:'KT'})[s.id] || s.id, name: d.name, t: '🚚 ' + pre + 'יש משלוח ל' + SET.city + ' ✓ דרך ' + d.name + (d.fee ? ' · +' + fmt(d.fee) + ' ₪ = ' + fmt(sub + d.fee) + ' ₪' : '') + (/שונים/.test(d.note) ? ' · המחירים באתר עשויים להיות שונים מהסניף' : '') + (/לא כשר/.test(d.note) ? ' · לא כשר' : '')};
       if (d && d.st === 'no') return {ok: false, t: '🏬 ' + pre + (/^אין/.test(d.note) ? (pre ? '' : d.name.replace(/ אונליין$/, '') + ': ') + d.note : d.name.replace(/ אונליין$/, '') + ' לא משלחת ל' + SET.city) + ' · קנייה בסניף'};
       return {ok: false, t: '🏬 ' + pre + 'קנייה בסניף · משלוח מהרשת הזו עוד לא נבדק'};
     });
@@ -985,7 +985,7 @@
   // chains whose website has no online shop at all (checked 11/2026)
   const NO_ONLINE = {OA:1, OR:1, DB:1};
   // branches added for more towns: each behaves like its chain's first branch (site, online shop, how to order)
-  const ALIAS = {SJ:'SH', RM:'RL', YM:'YO', YC:'YO', RN:'RL', RF:'RL', YN:'YO', RJ:'RL', RA:'RL', RK:'RL', OT:'OA', OF:'OA', OK:'OA', YA:'YO', YK:'YO', KA:'KT', KK:'KT'};
+  const ALIAS = {SJ:'SH', RE:'RL', RM:'RL', YM:'YO', YC:'YO', RN:'RL', RF:'RL', YN:'YO', RJ:'RL', RA:'RL', RK:'RL', OT:'OA', OF:'OA', OK:'OA', YA:'YO', YK:'YO', KA:'KT', KK:'KT'};
   for (const [a, b] of Object.entries(ALIAS)) {
     if (SITE[b]) SITE[a] = SITE[b]; if (SHOP_LINK[b]) SHOP_LINK[a] = SHOP_LINK[b]; if (ONLINE[b]) ONLINE[a] = ONLINE[b];
     if (QUICK[b]) QUICK[a] = QUICK[b]; if (NO_ONLINE[b]) NO_ONLINE[a] = 1;
