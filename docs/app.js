@@ -556,6 +556,7 @@
   TOWNS['מושב ישע'] = TOWNS['ישע'];
   TOWNS['מודיעין מכבים רעות'] = TOWNS['מודיעין'];
   TOWNS['ירושלים פסגת זאב'] = TOWNS['פסגת זאב'];
+  TOWNS['קריית חיים'] = TOWNS['חיפה']; TOWNS['קרית חיים'] = TOWNS['חיפה'];   // part of Haifa, next to the Krayot
   const ONLINE = {SH:'שופרסל', SD:'שופרסל', SJ:'שופרסל', SN:'סופר ספיר', SZ:'סופר ספיר', SP:'שופרסל', SA:'שופרסל', KC:'קשת', VA:'ויקטורי', OH:'אושר עד', M2:'מעיין 2000', CO:'קרפור', CB:'קרפור', CR:'קרפור', RL:'רמי לוי', RR:'רמי לוי', VI:'ויקטורי', HH:'חצי חינם', TO:'טיב טעם', YO:'יוחננוף', YR:'יוחננוף', OA:'אושר עד', OR:'אושר עד', KT:'קשת', KR:'קשת', DB:'סאלח דבאח'};
   function delivFor(s){
     const town = TOWNS[SET.city], chain = ONLINE[s.id];
