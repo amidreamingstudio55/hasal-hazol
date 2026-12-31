@@ -55,6 +55,14 @@
       near: [['ok','רמי לוי עפולה','יהושע חנקין 14'], ['ok','אושר עד עפולה','חיים לסקוב'], ['ok','יוחננוף עפולה','קהילת ציון 30'], ['ok','קשת טעמים עפולה','האומן 3']]
     },
     // checked 21/11/2026 on each chain's site (delivery areas, pickup branches) for Kiryat Bialik
+    'חיפה': {
+      region: 'krayot',
+      deliv: [['q','שופרסל אונליין','לא נבדק אם משלחת לחיפה'],
+              ['q','קרפור אונליין','לא נבדק אם משלחת לחיפה'],
+              ['q','רמי לוי אונליין','לא נבדק אם משלחת לחיפה'],
+              ['no','אושר עד','אין הזמנה אונליין']],
+      near: [['ok','רמי לוי אדמירליטי','חלוצי התעשייה 73'], ['ok','רמי לוי עזריאלי חיפה','משה פלימן 4'], ['ok','רמי לוי נשר','דרך השלום 13'], ['ok','אושר עד חיפה','דרך בר יהודה 31'], ['ok','סניפי הקריות','רמי לוי עין המפרץ, יוחננוף, קשת טעמים']]
+    },
     'עכו': {
       region: 'krayot',
       deliv: [['q','שופרסל אונליין','לא נבדק אם משלחת לעכו'],
@@ -212,6 +220,14 @@
   // a quiet live region for screen readers
   const LIVE = el('div', {'aria-live':'polite', style:'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)'}); document.body.append(LIVE);
   function announce(t){ LIVE.textContent = ''; setTimeout(() => { LIVE.textContent = t; }, 50); }
+  // "עודכן היום 17:42" instead of a full date that wraps on narrow phones
+  function shortWhen(u){
+    const m = /^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})/.exec(u || ''); if (!m) return u || '';
+    const d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    return 'עודכן ' + (m[1] === today ? 'היום ' + m[2] : m[1].split('-').reverse().slice(0, 2).join('.') + ' ' + m[2]);
+  }
+  let hinted = false;
+  function hintGo(){ if (hinted) return; hinted = true; toast('נשמר ✓ כשמסיימים, לוחצים למטה על "מצאו לי את הסל הזול"'); }
   function toast(msg){ const t = el('div', {class:'toast', role:'status', text: msg}); document.body.append(t); setTimeout(() => t.remove(), 5000); }
   const ICON = {
     ok: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a4a2b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="כן"><path d="M5 12l5 5 9-10"/></svg>',
@@ -540,7 +556,7 @@
   TOWNS['מושב ישע'] = TOWNS['ישע'];
   TOWNS['מודיעין מכבים רעות'] = TOWNS['מודיעין'];
   TOWNS['ירושלים פסגת זאב'] = TOWNS['פסגת זאב'];
-  const ONLINE = {SH:'שופרסל', SD:'שופרסל', SJ:'שופרסל', SN:'סופר ספיר', SZ:'סופר ספיר', SP:'שופרסל', SA:'שופרסל', KC:'קשת', VA:'ויקטורי', M2:'מעיין 2000', CO:'קרפור', CB:'קרפור', CR:'קרפור', RL:'רמי לוי', RR:'רמי לוי', VI:'ויקטורי', HH:'חצי חינם', TO:'טיב טעם', YO:'יוחננוף', YR:'יוחננוף', OA:'אושר עד', OR:'אושר עד', KT:'קשת', KR:'קשת', DB:'סאלח דבאח'};
+  const ONLINE = {SH:'שופרסל', SD:'שופרסל', SJ:'שופרסל', SN:'סופר ספיר', SZ:'סופר ספיר', SP:'שופרסל', SA:'שופרסל', KC:'קשת', VA:'ויקטורי', OH:'אושר עד', M2:'מעיין 2000', CO:'קרפור', CB:'קרפור', CR:'קרפור', RL:'רמי לוי', RR:'רמי לוי', VI:'ויקטורי', HH:'חצי חינם', TO:'טיב טעם', YO:'יוחננוף', YR:'יוחננוף', OA:'אושר עד', OR:'אושר עד', KT:'קשת', KR:'קשת', DB:'סאלח דבאח'};
   function delivFor(s){
     const town = TOWNS[SET.city], chain = ONLINE[s.id];
     if (!town || !chain) return null;
@@ -558,7 +574,7 @@
         const min = s.min && sub < s.min ? ' · חסרים ' + fmt(s.min - sub) + ' ₪ למינימום' : (s.min ? ' · מינימום ' + s.min + ' ₪ ✓' : '');
         return {ok: !(d && d.st === 'q'), site: s.id, name: s.name, t: '🚚 ' + pre + (d && d.st === 'q' ? 'משלוח (עוד לא בדקנו לישוב שלכם)' : 'יש משלוח עד הבית ל' + SET.city + ' ✓') + ' · ' + fmt(s.fee) + ' ₪' + min + (d && d.pickup ? ' · או ' + d.pickup : '') + (d && /לא כשר/.test(d.note) ? ' · לא כשר' : '')};
       }
-      if (d && d.st === 'ok') return {ok: true, site: ({CB:'CO', CR:'CO', RR:'RL', SD:'SH', SJ:'SH', SP:'SH', SA:'SH', KC:'KT', VA:'VI', RE:'RL', RT:'RL', RJ:'RL', RG:'RL', RA:'RL', RK:'RL', YA:'YO', YK:'YO', KA:'KT', KK:'KT'})[s.id] || s.id, name: d.name, t: '🚚 ' + pre + 'יש משלוח ל' + SET.city + ' ✓ דרך ' + d.name + (d.fee ? ' · +' + fmt(d.fee) + ' ₪ = ' + fmt(sub + d.fee) + ' ₪' : '') + (/שונים/.test(d.note) ? ' · המחירים באתר עשויים להיות שונים מהסניף' : '') + (/לא כשר/.test(d.note) ? ' · לא כשר' : '')};
+      if (d && d.st === 'ok') return {ok: true, site: ({CB:'CO', CR:'CO', RR:'RL', SD:'SH', SJ:'SH', SP:'SH', SA:'SH', KC:'KT', VA:'VI', RE:'RL', RT:'RL', RH:'RL', RZ:'RL', RS:'RL', OH:'OA', RJ:'RL', RG:'RL', RA:'RL', RK:'RL', YA:'YO', YK:'YO', KA:'KT', KK:'KT'})[s.id] || s.id, name: d.name, t: '🚚 ' + pre + 'יש משלוח ל' + SET.city + ' ✓ דרך ' + d.name + (d.fee ? ' · +' + fmt(d.fee) + ' ₪ = ' + fmt(sub + d.fee) + ' ₪' : '') + (/שונים/.test(d.note) ? ' · המחירים באתר עשויים להיות שונים מהסניף' : '') + (/לא כשר/.test(d.note) ? ' · לא כשר' : '')};
       if (d && d.st === 'no') return {ok: false, t: '🏬 ' + pre + (/^אין/.test(d.note) ? (pre ? '' : d.name.replace(/ אונליין$/, '') + ': ') + d.note : d.name.replace(/ אונליין$/, '') + ' לא משלחת ל' + SET.city) + ' · קנייה בסניף'};
       return {ok: false, t: '🏬 ' + pre + 'קנייה בסניף · משלוח מהרשת הזו עוד לא נבדק'};
     });
@@ -681,7 +697,8 @@
     const nf = CAT.length ? MATCHES.filter(m => !m.cands.length).length : 0;
     $('#l-count').textContent = LIST.length ? LIST.length + ' מוצרים' + (nf ? ' · ' + nf + ' לא נמצאו' : '') : '';
     $('#l-go').disabled = !CAT.length || !LIST.length;
-    $('#l-sub').textContent = CAT.length ? SET.city + ' · מחירים מ־' + UPDATED : 'טוען מחירים…';
+    $('#l-go').textContent = 'מצאו לי את הסל הזול' + (LIST.length ? ' · ' + LIST.length + ' מוצרים' : '');
+    $('#l-sub').textContent = CAT.length ? SET.city + ' · ' + shortWhen(UPDATED) : 'טוען מחירים…';
   }
   function addLine(text, code){
     const parsed = parseList(text); if (!parsed.length) return;
@@ -803,13 +820,13 @@
         else { delete CHOICES[key]; saveChoices();
           const nm = pick === 'fresh' ? {line: m.line, mode:'fresh', cands: m.fresh, chosen:'auto', kg: m.kg, fresh: m.fresh, packs: list}
                                       : {line: m.line, mode:'pack', cands: list, chosen: pick, fresh: m.fresh, packs: list, kg: m.kg};
-          closeSheet(); saveList(); dirty = false; MATCHES = MATCHES.map(x => x === m ? nm : x); renderList(); return; }
+          closeSheet(); saveList(); dirty = false; MATCHES = MATCHES.map(x => x === m ? nm : x); renderList(); hintGo(); return; }
       } else if (m.cands.length && pick !== -1) {
         if (rem.checked) { CHOICES[key] = pick === 'cheapest' ? 'cheapest' : m.cands[pick][0]; saveChoices(); }
         else { delete CHOICES[key]; saveChoices(); }
-        if (!rem.checked) { m.chosen = pick; m.remembered = false; closeSheet(); saveList(); dirty = false; MATCHES = MATCHES.map(x => x === m ? m : x); renderList(); return; }
+        if (!rem.checked) { m.chosen = pick; m.remembered = false; closeSheet(); saveList(); dirty = false; MATCHES = MATCHES.map(x => x === m ? m : x); renderList(); hintGo(); return; }
       }
-      closeSheet(); saveList(); renderList();
+      closeSheet(); saveList(); renderList(); hintGo();
     }});
     showSheet('בחירת מוצר עבור ' + m.line.text,
       el('div', {style:'display:flex;flex-direction:column;gap:2px'}, el('span', {class:'small muted', style:'font-weight:600', text:'איזה מוצר לקנות?'}), el('h2', {text: m.line.text + (m.line.qty !== 1 ? ' × ' + m.line.qty : '')})),
@@ -1016,11 +1033,11 @@
     let ok = false; try { ok = document.execCommand('copy'); } catch(e) {} ta.remove(); return Promise.resolve(ok);
   }
   // "רמי לוי ביתר עילית" → "רמי לוי אונליין": the branch's prices, ordered on the chain's online site
-  const onlineName = s => s.mode === 'store' ? (ONLINE[s.id] && /^(RJ|RG|RA|RK|RE|RT|YA|YK|KA|KK)$/.test(s.id) ? ({'קשת':'קשת טעמים'})[ONLINE[s.id]] || ONLINE[s.id] : s.name.replace(/ (ביתר עילית|בית שמש|היפר.*)$/, '').replace(/ היפר$/, '')) + ' אונליין' : s.name;
+  const onlineName = s => s.mode === 'store' ? (ONLINE[s.id] && /^(RJ|RG|RA|RK|RE|RT|RH|RZ|RS|YA|YK|KA|KK)$/.test(s.id) ? ({'קשת':'קשת טעמים'})[ONLINE[s.id]] || ONLINE[s.id] : s.name.replace(/ (ביתר עילית|בית שמש|היפר.*)$/, '').replace(/ היפר$/, '')) + ' אונליין' : s.name;
   // chains whose website has no online shop at all (checked 11/2026)
-  const NO_ONLINE = {OA:1, OR:1, DB:1};
+  const NO_ONLINE = {OA:1, OR:1, DB:1, OH:1};
   // branches added for more towns: each behaves like its chain's first branch (site, online shop, how to order)
-  const ALIAS = {SJ:'SH', SP:'SH', SA:'SH', KC:'KT', VA:'VI', RT:'RL', RE:'RL', RM:'RL', YM:'YO', YC:'YO', RN:'RL', RF:'RL', YN:'YO', RJ:'RL', RA:'RL', RK:'RL', OT:'OA', OF:'OA', OK:'OA', YA:'YO', YK:'YO', KA:'KT', KK:'KT'};
+  const ALIAS = {SJ:'SH', SP:'SH', SA:'SH', KC:'KT', VA:'VI', RT:'RL', RH:'RL', RZ:'RL', RS:'RL', OH:'OA', RE:'RL', RM:'RL', YM:'YO', YC:'YO', RN:'RL', RF:'RL', YN:'YO', RJ:'RL', RA:'RL', RK:'RL', OT:'OA', OF:'OA', OK:'OA', YA:'YO', YK:'YO', KA:'KT', KK:'KT'};
   for (const [a, b] of Object.entries(ALIAS)) {
     if (SITE[b]) SITE[a] = SITE[b]; if (SHOP_LINK[b]) SHOP_LINK[a] = SHOP_LINK[b]; if (ONLINE[b]) ONLINE[a] = ONLINE[b];
     if (QUICK[b]) QUICK[a] = QUICK[b]; if (NO_ONLINE[b]) NO_ONLINE[a] = 1;
@@ -1358,6 +1375,7 @@
   }
   $('#install-btn').addEventListener('click', installHelp);
   $('#l-install').addEventListener('click', installHelp);
+  const si = $('#set-install'); if (si) { if (!standalone) si.hidden = false; si.addEventListener('click', installHelp); }
   $('#install-x').addEventListener('click', () => { $('#install-banner').hidden = true; LS.set('install-x', '1'); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 

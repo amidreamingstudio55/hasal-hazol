@@ -36,7 +36,8 @@ a{color:var(--accent)}
 .view{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .bar{background:var(--panel);color:var(--ink);padding:14px 16px 12px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
 .bar h1{margin:0;font-family:var(--display);font-weight:800;font-size:24px;line-height:1.15;letter-spacing:-.2px}
-.bar .sub{font-size:15px;color:var(--muted)}
+.bar .sub{font-size:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:430px){#l-install{display:none}.bar .iconbtn{width:44px;height:44px}.bar{gap:6px}}
 .bar .grow{flex:1;display:flex;flex-direction:column;min-width:0}
 .iconbtn{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .iconbtn:hover{background:var(--bg)}
@@ -228,7 +229,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
   </div>
   <div class="body">
     <label class="field">ישוב<input id="a-city" type="text" autocomplete="address-level2" list="a-towns"></label>
-    <datalist id="a-towns"><option value="צור הדסה"></option><option value="ראשון לציון"></option><option value="ירושלים"></option><option value="פסגת זאב"></option><option value="עפולה"></option><option value="קריית ביאליק"></option><option value="עכו"></option><option value="ישע"></option><option value="מודיעין"></option></datalist>
+    <datalist id="a-towns"><option value="צור הדסה"></option><option value="ראשון לציון"></option><option value="ירושלים"></option><option value="פסגת זאב"></option><option value="עפולה"></option><option value="קריית ביאליק"></option><option value="עכו"></option><option value="חיפה"></option><option value="ישע"></option><option value="מודיעין"></option></datalist>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
       <label class="field" style="grid-column:span 2">רחוב<input id="a-street" type="text" autocomplete="address-line1"></label>
       <label class="field">מספר<input id="a-num" type="text" inputmode="numeric"></label>
@@ -349,6 +350,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
     </div></div>
     <div class="sec"><h2>איך קונים</h2><div class="card" id="set-modes"></div></div>
     <div class="sec"><h2>הרשימה</h2><div class="card">
+      <div class="rowi" id="set-install" hidden><span class="t"><b>התקנה בטלפון</b><small>אייקון של הסל הזול במסך הבית</small></span><button class="link" type="button">התקנה</button></div>
       <div class="rowi"><span class="t"><b>הרשימה הקבועה</b><small id="set-fixed-sub"></small></span><button class="link" type="button" id="set-fixed-save">שמירת הרשימה הנוכחית</button></div>
       <div class="rowi"><span class="t"><b>בחירות מותג שנזכרו</b><small id="set-choices-sub"></small></span><button class="link" type="button" id="set-choices-clear">איפוס</button></div>
       <div class="rowi"><span class="t"><b>המוצרים שלנו</b><small id="set-ours-sub"></small></span><span style="display:flex;gap:4px"><button class="link" type="button" id="set-ours-add">ייבוא מהזמנה קודמת</button><button class="link" type="button" id="set-ours-clear" hidden>מחיקה</button></span></div>
