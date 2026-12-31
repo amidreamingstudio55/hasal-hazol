@@ -39,6 +39,8 @@ STORES = [
     ('RJ', 'cerberus', {'user': 'RamiLevi', 'store': '001'}, {'name': 'רמי לוי תלפיות', 'mode': 'store', 'area': 'jlm'}),
     ('OT', 'cerberus', {'user': 'osherad', 'store': '026'}, {'name': 'אושר עד תלפיות', 'mode': 'store', 'area': 'jlm'}),
     ('SJ', 'shufersal', {'store': '45'}, {'name': 'שופרסל דיל תלפיות', 'mode': 'store', 'area': 'jlm'}),
+    ('SN', 'bina', {'host': 'supersapir', 'store': '026'}, {'name': 'סופר ספיר בית הנציב', 'mode': 'store', 'area': 'jlm'}),
+    ('SG', 'bina', {'host': 'supersapir', 'store': '061'}, {'name': 'סופר ספיר גילה', 'mode': 'store', 'area': 'jlm'}),
     # Afula
     ('RA', 'cerberus', {'user': 'RamiLevi', 'store': '011'}, {'name': 'רמי לוי עפולה', 'mode': 'store', 'area': 'afula'}),
     ('OF', 'cerberus', {'user': 'osherad', 'store': '019'}, {'name': 'אושר עד עפולה', 'mode': 'store', 'area': 'afula'}),
@@ -70,9 +72,9 @@ REGIONS = {
     'rishon': {'file': 'catalog-rishon.json', 'stores': ['SH', 'CO', 'HH', 'TO', 'SD', 'RR', 'OR', 'YR', 'KR', 'CR'],
                'areas': [['delivery', 'משלוח עד הבית', 'שופרסל, חצי חינם, טיב טעם, קרפור'],
                          ['rishon', 'קנייה בסניפים בראשון לציון', 'שופרסל דיל, רמי לוי, אושר עד, יוחננוף, קשת טעמים, קרפור']]},
-    'jlm': {'file': 'catalog-jlm.json', 'stores': ['SH', 'CO', 'TO', 'RJ', 'OT', 'YO', 'SJ'],
+    'jlm': {'file': 'catalog-jlm.json', 'stores': ['SH', 'CO', 'TO', 'RJ', 'OT', 'YO', 'SJ', 'SN', 'SG'],
             'areas': [['delivery', 'משלוח או איסוף עצמי', 'שופרסל, קרפור, טיב טעם'],
-                      ['jlm', 'קנייה בסניפים בתלפיות', 'שופרסל דיל, רמי לוי, אושר עד, יוחננוף']]},
+                      ['jlm', 'קנייה בסניפים בתלפיות', 'שופרסל דיל, רמי לוי, אושר עד, יוחננוף, סופר ספיר בית הנציב וגילה']]},
     'afula': {'file': 'catalog-afula.json', 'stores': ['SH', 'CO', 'TO', 'RA', 'OF', 'YA', 'KA'],
               'areas': [['delivery', 'משלוח או איסוף עצמי', 'שופרסל, קרפור, טיב טעם'],
                         ['afula', 'קנייה בסניפים בעפולה', 'רמי לוי, אושר עד, יוחננוף, קשת טעמים']]},
@@ -98,7 +100,7 @@ def opener():
 
 
 # The only servers this script talks to. File links come from the chains' pages, so they are checked too.
-HOSTS = re.compile(r'(^|\.)(shufersal\.co\.il|prices\.carrefour\.co\.il|publishedprices\.co\.il|laibcatalog\.co\.il|hazi-hinam\.co\.il|blob\.core\.windows\.net)$')
+HOSTS = re.compile(r'(^|\.)(shufersal\.co\.il|prices\.carrefour\.co\.il|publishedprices\.co\.il|laibcatalog\.co\.il|binaprojects\.com|hazi-hinam\.co\.il|blob\.core\.windows\.net)$')
 MAX_DOWNLOAD = 60 * 1024 * 1024   # compressed; the largest real file is a few MB
 MAX_XML = 600 * 1024 * 1024       # after unpacking
 
@@ -186,6 +188,19 @@ def fetch_laib(p):
                 out[kind] = get(op, 'https://laibcatalog.co.il/' + links[0].replace('\\', '/'))
         if 'price' in out:
             break
+    return out
+
+
+def fetch_bina(p):
+    # binaprojects portal (Super Sapir, Neto and others): list the store's files, then each link returns JSON with the real path
+    op = opener(); out = {}; base = f'https://{p["host"]}.binaprojects.com'
+    files = json.loads(get(op, base + '/MainIO_Hok.aspx', {'WStore': p['store'], 'WDate': '', 'WFileType': '0'}))
+    names = [f.get('FileNm') or '' for f in files]
+    for kind, pre in (('price', 'pricefull'), ('promo', 'promofull')):
+        n = latest(names, pre, p['store'])
+        if n:
+            d = json.loads(get(op, base + '/Download.aspx?FileNm=' + urllib.parse.quote(n)))
+            out[kind] = get(op, (d[0] if isinstance(d, list) else d)['SPath'])
     return out
 
 
