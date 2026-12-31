@@ -448,6 +448,8 @@
       const a = m.cands[i], aw = words(a);
       // only the same kind of product: same first word and at least one more word in common ("נייר טואלט ...")
       if (a === it || aw[0] !== mine[0] || aw.filter(w => mine.includes(w)).length < 2) continue;
+      const KIND = / (מעושנ|מעושנת|פסטרמה|מפולפל|פרוס|נקניק|קפוא|מוקפא|צמחי|צמחיימ) /, an = ' ' + norm(a[1]) + ' ', inn = ' ' + norm(it[1]) + ' ';
+      if ((an.match(KIND) || [])[1] && !inn.includes((an.match(KIND) || [])[1])) continue;   // not smoked/deli/frozen instead of fresh
       const za = sizeOf(a), zi = sizeOf(it); if (za && zi && (za < zi / 2.5 || za > zi * 2.5)) continue;
       const ua = unit(a, k, qty);
       if (ua != null) return {total: ua * qty, it: a, u: ua, promo: promoAt(a, k, qty), alt: true};
