@@ -41,8 +41,8 @@
       deliv: [['ok','שופרסל אונליין','משלוח 35.90 ₪'],
               ['ok','קרפור אונליין','משלוח 35.90 ₪ · מינימום 200 ₪'],
               ['ok','טיב טעם אונליין','משלוח 29.90 ₪ · לא כשר'],
-              ['q','רמי לוי אונליין','לא נבדק אם משלחת לפסגת זאב']],
-      near: [['ok','שופרסל דיל פסגת זאב','שד׳ משה דיין 106'], ['ok','מעיין 2000 פסגת זאב','מאיר גרשון 46'], ['ok','מחסני השוק פסגת זאב · פסגת זאב מזרח','']]
+              ['ok','רמי לוי אונליין','משלוח לפסגת זאב (לפי בודקת מהשכונה)']],
+      near: [['ok','שופרסל דיל פסגת זאב','שד׳ משה דיין 106'], ['ok','מעיין 2000 פסגת זאב','מאיר גרשון 46'], ['ok','מחסני השוק פסגת זאב · פסגת זאב מזרח',''], ['ok','רמי לוי עטרות','קניון עטרות']]
     },
     'עפולה': {
       region: 'afula',
@@ -549,7 +549,7 @@
         const min = s.min && sub < s.min ? ' · חסרים ' + fmt(s.min - sub) + ' ₪ למינימום' : (s.min ? ' · מינימום ' + s.min + ' ₪ ✓' : '');
         return {ok: !(d && d.st === 'q'), site: s.id, name: s.name, t: '🚚 ' + pre + (d && d.st === 'q' ? 'משלוח (עוד לא בדקנו לישוב שלכם)' : 'יש משלוח עד הבית ל' + SET.city + ' ✓') + ' · ' + fmt(s.fee) + ' ₪' + min + (d && d.pickup ? ' · או ' + d.pickup : '') + (d && /לא כשר/.test(d.note) ? ' · לא כשר' : '')};
       }
-      if (d && d.st === 'ok') return {ok: true, site: ({CB:'CO', CR:'CO', RR:'RL', SD:'SH', SJ:'SH', SP:'SH', RE:'RL', RJ:'RL', RG:'RL', RA:'RL', RK:'RL', YA:'YO', YK:'YO', KA:'KT', KK:'KT'})[s.id] || s.id, name: d.name, t: '🚚 ' + pre + 'יש משלוח ל' + SET.city + ' ✓ דרך ' + d.name + (d.fee ? ' · +' + fmt(d.fee) + ' ₪ = ' + fmt(sub + d.fee) + ' ₪' : '') + (/שונים/.test(d.note) ? ' · המחירים באתר עשויים להיות שונים מהסניף' : '') + (/לא כשר/.test(d.note) ? ' · לא כשר' : '')};
+      if (d && d.st === 'ok') return {ok: true, site: ({CB:'CO', CR:'CO', RR:'RL', SD:'SH', SJ:'SH', SP:'SH', RE:'RL', RT:'RL', RJ:'RL', RG:'RL', RA:'RL', RK:'RL', YA:'YO', YK:'YO', KA:'KT', KK:'KT'})[s.id] || s.id, name: d.name, t: '🚚 ' + pre + 'יש משלוח ל' + SET.city + ' ✓ דרך ' + d.name + (d.fee ? ' · +' + fmt(d.fee) + ' ₪ = ' + fmt(sub + d.fee) + ' ₪' : '') + (/שונים/.test(d.note) ? ' · המחירים באתר עשויים להיות שונים מהסניף' : '') + (/לא כשר/.test(d.note) ? ' · לא כשר' : '')};
       if (d && d.st === 'no') return {ok: false, t: '🏬 ' + pre + (/^אין/.test(d.note) ? (pre ? '' : d.name.replace(/ אונליין$/, '') + ': ') + d.note : d.name.replace(/ אונליין$/, '') + ' לא משלחת ל' + SET.city) + ' · קנייה בסניף'};
       return {ok: false, t: '🏬 ' + pre + 'קנייה בסניף · משלוח מהרשת הזו עוד לא נבדק'};
     });
@@ -1007,11 +1007,11 @@
     let ok = false; try { ok = document.execCommand('copy'); } catch(e) {} ta.remove(); return Promise.resolve(ok);
   }
   // "רמי לוי ביתר עילית" → "רמי לוי אונליין": the branch's prices, ordered on the chain's online site
-  const onlineName = s => s.mode === 'store' ? (ONLINE[s.id] && /^(RJ|RG|RA|RK|RE|YA|YK|KA|KK)$/.test(s.id) ? ({'קשת':'קשת טעמים'})[ONLINE[s.id]] || ONLINE[s.id] : s.name.replace(/ (ביתר עילית|בית שמש|היפר.*)$/, '').replace(/ היפר$/, '')) + ' אונליין' : s.name;
+  const onlineName = s => s.mode === 'store' ? (ONLINE[s.id] && /^(RJ|RG|RA|RK|RE|RT|YA|YK|KA|KK)$/.test(s.id) ? ({'קשת':'קשת טעמים'})[ONLINE[s.id]] || ONLINE[s.id] : s.name.replace(/ (ביתר עילית|בית שמש|היפר.*)$/, '').replace(/ היפר$/, '')) + ' אונליין' : s.name;
   // chains whose website has no online shop at all (checked 11/2026)
   const NO_ONLINE = {OA:1, OR:1, DB:1};
   // branches added for more towns: each behaves like its chain's first branch (site, online shop, how to order)
-  const ALIAS = {SJ:'SH', SP:'SH', RE:'RL', RM:'RL', YM:'YO', YC:'YO', RN:'RL', RF:'RL', YN:'YO', RJ:'RL', RA:'RL', RK:'RL', OT:'OA', OF:'OA', OK:'OA', YA:'YO', YK:'YO', KA:'KT', KK:'KT'};
+  const ALIAS = {SJ:'SH', SP:'SH', RT:'RL', RE:'RL', RM:'RL', YM:'YO', YC:'YO', RN:'RL', RF:'RL', YN:'YO', RJ:'RL', RA:'RL', RK:'RL', OT:'OA', OF:'OA', OK:'OA', YA:'YO', YK:'YO', KA:'KT', KK:'KT'};
   for (const [a, b] of Object.entries(ALIAS)) {
     if (SITE[b]) SITE[a] = SITE[b]; if (SHOP_LINK[b]) SHOP_LINK[a] = SHOP_LINK[b]; if (ONLINE[b]) ONLINE[a] = ONLINE[b];
     if (QUICK[b]) QUICK[a] = QUICK[b]; if (NO_ONLINE[b]) NO_ONLINE[a] = 1;

@@ -46,6 +46,7 @@ STORES = [
     ('SP', 'shufersal', {'store': '245'}, {'name': 'שופרסל דיל פסגת זאב', 'mode': 'store', 'area': 'pisgat'}),
     ('M2', 'bina', {'host': 'maayan2000', 'store': '004'}, {'name': 'מעיין 2000 פסגת זאב', 'mode': 'store', 'area': 'pisgat'}),
     # Mahsanei Hashuk Pisgat Ze'ev: laibcatalog blocks servers abroad, so these come from Moshe's computer (data/local)
+    ('RT', 'cerberus', {'user': 'RamiLevi', 'store': '048'}, {'name': 'רמי לוי עטרות', 'mode': 'store', 'area': 'pisgat'}),
     ('MP', 'laib', {'code': '7290661400001001211'}, {'name': 'מחסני השוק פסגת זאב', 'mode': 'store', 'area': 'pisgat'}),
     ('ME', 'laib', {'code': '7290661400001001223'}, {'name': 'מחסני השוק פסגת זאב מזרח', 'mode': 'store', 'area': 'pisgat'}),
     # Afula
@@ -83,9 +84,9 @@ REGIONS = {
     'jlm': {'file': 'catalog-jlm.json', 'stores': ['SH', 'CO', 'TO', 'RJ', 'OT', 'YO', 'SJ', 'SN'],
             'areas': [['delivery', 'משלוח או איסוף עצמי', 'שופרסל, קרפור, טיב טעם'],
                       ['jlm', 'קנייה בסניפים בתלפיות', 'שופרסל דיל, רמי לוי, אושר עד, יוחננוף, סופר ספיר בית הנציב']]},
-    'pisgat': {'file': 'catalog-pisgat.json', 'stores': ['SH', 'CO', 'TO', 'SP', 'M2', 'MP', 'ME'],
+    'pisgat': {'file': 'catalog-pisgat.json', 'stores': ['SH', 'CO', 'TO', 'SP', 'M2', 'MP', 'ME', 'RT'],
                'areas': [['delivery', 'משלוח או איסוף עצמי', 'שופרסל, קרפור, טיב טעם'],
-                         ['pisgat', 'קנייה בסניפים בפסגת זאב', 'שופרסל דיל, מעיין 2000, מחסני השוק']]},
+                         ['pisgat', 'קנייה בסניפים בפסגת זאב', 'שופרסל דיל, מעיין 2000, מחסני השוק, רמי לוי עטרות']]},
     'afula': {'file': 'catalog-afula.json', 'stores': ['SH', 'CO', 'TO', 'RA', 'OF', 'YA', 'KA'],
               'areas': [['delivery', 'משלוח או איסוף עצמי', 'שופרסל, קרפור, טיב טעם'],
                         ['afula', 'קנייה בסניפים בעפולה', 'רמי לוי, אושר עד, יוחננוף, קשת טעמים']]},
