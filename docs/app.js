@@ -981,7 +981,7 @@
     let ok = false; try { ok = document.execCommand('copy'); } catch(e) {} ta.remove(); return Promise.resolve(ok);
   }
   // "רמי לוי ביתר עילית" → "רמי לוי אונליין": the branch's prices, ordered on the chain's online site
-  const onlineName = s => s.mode === 'store' ? (ONLINE[s.id] && /^(RJ|RG|RA|RK|YA|YK|KA|KK)$/.test(s.id) ? ({'קשת':'קשת טעמים'})[ONLINE[s.id]] || ONLINE[s.id] : s.name.replace(/ (ביתר עילית|בית שמש|היפר.*)$/, '').replace(/ היפר$/, '')) + ' אונליין' : s.name;
+  const onlineName = s => s.mode === 'store' ? (ONLINE[s.id] && /^(RJ|RG|RA|RK|RE|YA|YK|KA|KK)$/.test(s.id) ? ({'קשת':'קשת טעמים'})[ONLINE[s.id]] || ONLINE[s.id] : s.name.replace(/ (ביתר עילית|בית שמש|היפר.*)$/, '').replace(/ היפר$/, '')) + ' אונליין' : s.name;
   // chains whose website has no online shop at all (checked 11/2026)
   const NO_ONLINE = {OA:1, OR:1, DB:1};
   // branches added for more towns: each behaves like its chain's first branch (site, online shop, how to order)
