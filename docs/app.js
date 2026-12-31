@@ -152,7 +152,8 @@
     [/^נרות נשמה|^נר נשמה/, 'נר נשמה'],
     [/^גמבה|^פלפל אדום$/, '~פלפל אדום'],
     [/^פלפל שחור/, '%^פלפל שחור טחון'],
-    [/^(פטרוזליה|כוסברה|שמיר|נענע|בזיליקום|כרפס)$/, '%HERB'],
+    [/^(פטרוזליה|פטרוזיליה|כוסברה|שמיר|נענע|בזיליקום|כרפס)$/, '%HERB'],
+    [/^משקה חלב עם קקאו|^חלב עם קקאו|^משקה שוקו/, 'שוקו'],
     [/^סוכר$|^סוכר לבן/, '%^סוכר( סוגת)? לבן'],
     [/^נייר סופג|^מגבות נייר/, 'מגבות נייר'],
     [/^קורנפלקס (קופסאות|קופסא|מארז|אישי|קטנ)/, '%^מארז קורנפלקס|^קורנפלקס.*(מארז|אישי|מיני)'],
@@ -253,7 +254,7 @@
     let t = text.replace(/['׳`]/g,'');
     const short = t.replace(/ (טרי|טריה|טריות|טריים|במשקל|יחידה|ארוז|ארוזה|ארוזים|ארוזות|מובחר|מובחרת)(?= |$)/g, '').replace(/\s+/g, ' ').trim();
     if (short) t = short;
-    for (const [re, q] of SYN) if (re.test(t)) return q;
+    for (const [re, q] of SYN) if (re.test(t)) return q === '%HERB' ? '%HERB:' + t.trim() : q;
     if (!/ (עם|ו?אגוזים|ממולא|מיובש|קפוא|יבש|טחון|קלוי) /.test(' ' + t + ' ') && t.trim().split(/\s+/).length <= 2 && PRODUCE.some(p => t.startsWith(p))) return '~' + t.split(' ')[0].replace(/ים$|ות$/, '');
     return t;
   }
@@ -323,7 +324,7 @@
       const qp = qn.match(/ \d+(?:\.\d+)?% /g), ip = n.match(/ \d+(?:\.\d+)?% /g);
       if (qp && ip && !qp.some(x => ip.includes(x))) score -= 900;                                   // 5% asked, 9% found
       if (/ (קפוא|קפואה|קפואימ|קפואות|מוקפא|מוקפאת|מוקפאימ) /.test(n) && !/ (קפוא|מוקפא)/.test(qn)) score -= 500;
-      const VAR = / (לימונ|וניל|דובדבנ|אפרסק|מנגו|תות|ענבימ|צמחי|צמחיימ|טבעוני|לייט|בטעמ) /g;
+      const VAR = / (לימונ|וניל|דובדבנ|אפרסק|מנגו|תות|ענבימ|צמחי|צמחיימ|טבעוני|לייט|בטעמ|מפולפל|פסטרמה|מעושנ|פרוס|נקניק) /g;
       for (const v of (n.match(VAR) || [])) if (!qn.includes(v)) score -= 350;
       out.push({it, score, hits});
     }
@@ -358,7 +359,7 @@
       return fm;
     }
     if (q.startsWith('%')) {
-      const re = q === '%HERB' ? new RegExp('^' + line.text.trim().replace(/['׳`]/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!.*(טחונ|צנצנת|מיובש|גרם|ג\'|קפוא|מוקפא|קצוצ|קוביות|תבלין))') : new RegExp(q.slice(1));
+      const re = q.startsWith('%HERB') ? new RegExp('^' + q.slice(6).replace(/['׳`]/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/^פטרוזי?ליה/, 'פטרוזי?ליה') + '(?!.*(טחונ|צנצנת|מיובש|גרם|ג\'|קפוא|מוקפא|קצוצ|קוביות|תבלין))') : new RegExp(q.slice(1));
       let cands = CAT.filter(it => re.test(it[1]) && !/עוגה|בראוני|נאצ|אטריות|חטיף/.test(it[1]));
       const lowest = it => Math.min(...it[4].filter(p => p > 0));
       cands.sort((a,b) => (b[4].filter(p => p > 0).length - a[4].filter(p => p > 0).length) || (lowest(a) - lowest(b)));
@@ -366,6 +367,8 @@
     }
     let found = searchCat(q, true, 12), approx = false;
     if (!found.length) { found = searchCat(q, false, 12); approx = found.length > 0; }
+    // a long name copied from another app: try its first words ("פפריקה מתוקה בשמן בסגנון מרוקאי…")
+    if (!found.length && q.split(/\s+/).length > 4) { found = searchCat(q.split(/\s+/).slice(0, 3).join(' '), true, 12); approx = found.length > 0; }
     const cands = found.map(x => x.it);
     const missing = approx ? norm(q).split(' ').filter(t => t.length > 1 && DF.get(t) === 0) : [];
     return remember({line, mode:'pack', cands, chosen: cands.length ? 0 : -1, approx, missing});
