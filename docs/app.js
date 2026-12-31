@@ -138,14 +138,14 @@
   const SYN = [
     [/^קל שמן|^תרסיס שמן|^ספריי שמן|^שמן בתרסיס/, '%תרסיס.*שמן|תרסיס פאם'],
     [/^קמח ללא גלוטן|^קמח נטול גלוטן|^קמח לאפייה ללא גלוטן/, '%^(קמח|מיקס|תערובת קמחים).*(ללא|נטול) גלוטן'],
-    [/^בולגרית פיראוס|^בולגרית קוביות|^קוביות בולגרית/, '%בולגרית.*קובי|קובי.*בולגרית'],
+    [/^בולגרית קוביות|^קוביות בולגרית/, '%בולגרית.*קובי|קובי.*בולגרית'],
     [/^מלפפון חמוץ|^מלפפונים חמוצים|^חמוצים/, 'מלפפונים במלח'],
     [/^שוקו$/, 'שוקו ליטר'],
     [/^גבינה צהובה מגורדת|^צהובה מגורדת/, 'צהובה מגורדת'],
     [/^חלב עופרי|^חלב דל לקטוז|^חלב נטול לקטוז/, 'חלב לקטוז'],
     [/^חלב שי?בולת|^חלב שבולת|^משקה שיבולת/, 'משקה שיבולת שועל'],
     [/^חלב רגיל|^חלב$/, 'חלב 3%'],
-    [/^קוטג/, 'קוטג 250'],
+    [/^קוטג'?\s*$/, 'קוטג 250'],
     [/^ביצים|^ביצה/, 'ביצים L'],
     [/^פרורי לחם|^פירורי לחם/, 'פירורי לחם'],
     [/^נייר כסף/, 'רדיד אלומיניום'],
@@ -233,7 +233,7 @@
       if ((m = l.match(/^(.*?)\s*[×xX*]\s*(\d+(?:\.\d+)?)\s*$/))) { q = +m[2]; l = m[1].trim(); }
       else if ((m = l.match(/^(\d+(?:\.\d+)?)\s*[×xX*]\s*(.+)$/))) { q = +m[1]; l = m[2].trim(); }
       else if ((m = l.match(/^(\d+(?:\.\d+)?)\s+(.+)$/))) { q = +m[1]; l = m[2]; }
-      else if ((m = l.match(/^(.+?)\s+(\d+(?:\.\d+)?)$/))) { q = +m[2]; l = m[1]; }
+      else if ((m = l.match(/^(.+?)\s+(\d+(?:\.\d+)?)$/)) && +m[2] < 12 && !/^ביצ/.test(m[1])) { q = +m[2]; l = m[1]; }
       l = l.replace(/^[\s\-–:]+/, '').trim();   // "1.00 - חלב" (lists copied from other apps)
       if (!l) return;
       // "2 ק"ג גזר", "500 גרם גבינה", "חצי קילו עגבניות": the unit is about the quantity, not the product
@@ -250,7 +250,9 @@
 
   // ---------- matching (same rules as before) ----------
   function queryFor(text){
-    const t = text.replace(/['׳`]/g,'');
+    let t = text.replace(/['׳`]/g,'');
+    const short = t.replace(/ (טרי|טריה|טריות|טריים|במשקל|יחידה|ארוז|ארוזה|ארוזים|ארוזות|מובחר|מובחרת)(?= |$)/g, '').replace(/\s+/g, ' ').trim();
+    if (short) t = short;
     for (const [re, q] of SYN) if (re.test(t)) return q;
     if (!/ (עם|ו?אגוזים|ממולא|מיובש|קפוא|יבש|טחון|קלוי) /.test(' ' + t + ' ') && t.trim().split(/\s+/).length <= 2 && PRODUCE.some(p => t.startsWith(p))) return '~' + t.split(' ')[0].replace(/ים$|ות$/, '');
     return t;
@@ -318,6 +320,11 @@
       const combo = !brand && / עמ | סלט | ממרח | פסטה | רוטב | כריכ | ארוחה /.test(n) && !/ עמ | סלט | ממרח | פסטה | רוטב /.test(qn);
       const other = (n.match(/ (מעדנ|משקה|חטיפ|עוגיות|עוגיה|גלידה|דגני|קראנצ|ביסלי|פריכיות|ופל|וופל|קרמ|פודינג|טבלי|מוס|בראוני|ביסקוויט|ביסקוויטימ|ללא|לקטוז|לקטז|סויה|שקדימ|שיבולת|וניל|אבקת|קלוי|מעושנ|מלוח|כבוש|בחומצ|מיובש|טחונ|טחונה|סוכריות|סוכריה) /g) || []).some(w => !qn.includes(w));
       score += got / total * 400 + hits * 60 + (n.startsWith(' ' + toks[0]) ? 150 : 0) + ps.length * 40 - (ps[Math.floor(ps.length/2)] || 100) * 0.3 - (combo ? 600 : 0) - (other ? 400 : 0);
+      const qp = qn.match(/ \d+(?:\.\d+)?% /g), ip = n.match(/ \d+(?:\.\d+)?% /g);
+      if (qp && ip && !qp.some(x => ip.includes(x))) score -= 900;                                   // 5% asked, 9% found
+      if (/ (קפוא|קפואה|קפואימ|קפואות|מוקפא|מוקפאת|מוקפאימ) /.test(n) && !/ (קפוא|מוקפא)/.test(qn)) score -= 500;
+      const VAR = / (לימונ|וניל|דובדבנ|אפרסק|מנגו|תות|ענבימ|צמחי|צמחיימ|טבעוני|לייט|בטעמ) /g;
+      for (const v of (n.match(VAR) || [])) if (!qn.includes(v)) score -= 350;
       out.push({it, score, hits});
     }
     out.sort((a,b) => b.score - a.score);
@@ -329,6 +336,8 @@
     if (q.startsWith('~')) {
       const alts = q.slice(1).split('|');
       const cands = CAT.filter(it => (it[3] === 1 || /1 ?ק"?ג|קג|\s1$/.test(it[1])) && alts.some(a => it[1].startsWith(a)) && !/אורגני|במשקל.*מלח|כבוש|חמוץ|מטוגן|שבבים|פסטרמה|מעושן|קפוא|נקניק|בגריל|מבושל|כבש/.test(it[1]));
+      const w2 = norm(line.text).split(' ').slice(1).filter(w => w.length > 2 && !/^(טרי|טריה|טריות|טריימ|במשקל|יחידה|ארוז|ארוזימ|ארוזות)$/.test(w));
+      if (w2.length) { const sub = cands.filter(it => w2.every(w => tokHit(w, nameN(it)))); if (sub.length) cands.splice(0, cands.length, ...sub); }
       const fm = {line, mode:'fresh', cands, chosen:'auto', kg: kgPerUnit(line.text)};
       // packed versions too (a 1 kg bag, baby carrots...), so the shopper can pick one
       const word = alts[0], fresh = new Set(cands);
@@ -349,7 +358,7 @@
       return fm;
     }
     if (q.startsWith('%')) {
-      const re = q === '%HERB' ? new RegExp('^' + line.text.trim().replace(/['׳`]/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!.*(טחונ|צנצנת|מיובש|גרם|ג\'|קפוא|קוביות|תבלין))') : new RegExp(q.slice(1));
+      const re = q === '%HERB' ? new RegExp('^' + line.text.trim().replace(/['׳`]/g, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!.*(טחונ|צנצנת|מיובש|גרם|ג\'|קפוא|מוקפא|קצוצ|קוביות|תבלין))') : new RegExp(q.slice(1));
       let cands = CAT.filter(it => re.test(it[1]) && !/עוגה|בראוני|נאצ|אטריות|חטיף/.test(it[1]));
       const lowest = it => Math.min(...it[4].filter(p => p > 0));
       cands.sort((a,b) => (b[4].filter(p => p > 0).length - a[4].filter(p => p > 0).length) || (lowest(a) - lowest(b)));
@@ -474,7 +483,7 @@
       const fees = used.reduce((a,s) => a + s.fee, 0);
       const minOk = used.every(s => s.mode !== 'delivery' || assign.get(s.id).reduce((a,x) => a + x.p.total, 0) >= s.min);
       return {id: sub.map(s => s.id).join('+'), sub, used, assign, products: total, fees, total: total + fees, missing, miss, minOk};
-    }).filter(o => o.used.length === o.sub.length && o.used.length);
+    }).filter(o => o.used.length === o.sub.length && o.used.length && (o.used.length === 1 || o.minOk));
     OPTIONS.sort((a,b) => (a.missing - b.missing) || ((b.minOk?1:0) - (a.minOk?1:0)) || (a.total - b.total));
     // recommendation rules: one shop unless splitting really pays; delivery if it costs only a little more
     NOTE = ''; REC = OPTIONS[0] || null;
@@ -1001,7 +1010,7 @@
     if (qk) {
       box.append(el('div', {class:'small', text:'הכי מהיר: מעתיקים את כל הרשימה ומדביקים באתר הרשת. שלושה צעדים:'}),
         el('ol', {class:'steps'}, ...qk.steps.map(t => el('li', {text: t}))),
-        qk.warn ? el('div', {class:'note', role:'note', style:'border:2px solid var(--accent)'}, el('b', {text:'⚠️ חשוב: '}), qk.warn) : null,
+        qk.warn ? el('div', {class:'note', role:'note', style:'border:2px solid var(--accent)'}, el('b', {text:'⚠️ חשוב: '}), qk.warn) : '',
         el('button', {type:'button', class:'cta', style:'height:52px;font-size:17px', text:'1. העתקת הרשימה ופתיחת ' + s.name.replace(/ אונליין$/, ''), onclick: () => {
           const txt = rows.map(r => quickLine(s.id, r)).join('\n');
           const w = window.open(qk.url, 'hasal-shop');  // open first, inside the tap, so phones don't block it
@@ -1011,7 +1020,7 @@
       if (many.length) box.append(el('div', {class:'qtyrem'}, el('b', {text:'כמויות לעדכן באתר (שם הכול מתחיל ב־1):'}),
         el('ul', {}, ...many.map(r => el('li', {}, el('b', {text: (r.m.mode === 'fresh' ? '≈' + +(r.m.line.qty * r.m.kg).toFixed(2) + ' ק״ג' : isKg(r.m) ? r.m.line.qty + ' ק״ג' : r.m.line.qty + ' יח׳')}), ' ' + r.p.it[1])))));
     } else box.append(
-      SHOP_LINK[s.id] ? null : el('div', {class:'small', text: s.mode === 'store' ? 'אפשר לקנות בסניף לפי הרשימה למטה (מסודרת לפי מחלקות), או להזמין באתר הרשת. לא בדקנו אם היא משלחת לישוב שלכם.' : ''}),
+      SHOP_LINK[s.id] ? '' : el('div', {class:'small', text: s.mode === 'store' ? 'אפשר לקנות בסניף לפי הרשימה למטה (מסודרת לפי מחלקות), או להזמין באתר הרשת. לא בדקנו אם היא משלחת לישוב שלכם.' : ''}),
       el('div', {class:'small', text:'האתר של ' + s.name + ' לא מקבל רשימה מודבקת, אז נעבור יחד מוצר אחר מוצר: כל לחיצה פותחת את המוצר הבא באתר, מוסיפים לעגלה וחוזרים לכאן.'}));
     box.append(el('button', {type:'button', class: qk ? 'ghostbtn' : 'cta', style:'height:48px;font-size:16px', text: (qk ? 'או: ' : '') + 'מילוי מוצר אחר מוצר' + (left.length < rows.length ? ' (נשארו ' + left.length + ')' : ''), onclick: () => openGuide(o, s0, rows)}),
       el('div', {class:'small muted', text:'בסוף בוחרים מועד משלוח ומשלמים באתר הרשת. בפעם הראשונה צריך להתחבר שם לחשבון, והטלפון זוכר.'}),
