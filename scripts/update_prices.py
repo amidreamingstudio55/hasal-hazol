@@ -425,6 +425,15 @@ def main():
     P, R, report, asof = {}, {}, {}, {}
     for sid, kind, p, meta in STORES:
         print('fetching', sid, '...', flush=True)
+        # chains that block servers abroad: a fresh copy from Moshe's computer is used without waiting for a timeout
+        if kind in ('carrefour', 'laib'):
+            d = load_local(sid)
+            if d and NOW - datetime.datetime.strptime(d['date'], '%Y-%m-%d %H:%M') < datetime.timedelta(hours=30):
+                P[sid] = d['P']; R[sid] = {c: [tuple(x) for x in v] for c, v in d['R'].items()}
+                report[sid] = f'local copy from {d["date"]} ({len(P[sid])} items)'
+                asof[sid] = d['date']
+                print(' ', sid, report[sid], flush=True)
+                continue
         try:
             try:
                 files = globals()['fetch_' + kind](p)
