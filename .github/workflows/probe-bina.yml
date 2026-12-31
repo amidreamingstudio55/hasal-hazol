@@ -1,0 +1,20 @@
+name: Probe binaprojects (one-off)
+on:
+  workflow_dispatch:
+    inputs:
+      host:
+        required: true
+      words:
+        required: true
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          H: ${{ github.event.inputs.host }}
+          WORDS: ${{ github.event.inputs.words }}
+        run: python3 scripts/probe_bina.py "$H" $WORDS
