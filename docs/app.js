@@ -234,6 +234,8 @@
       else if ((m = l.match(/^(\d+(?:\.\d+)?)\s*[×xX*]\s*(.+)$/))) { q = +m[1]; l = m[2].trim(); }
       else if ((m = l.match(/^(\d+(?:\.\d+)?)\s+(.+)$/))) { q = +m[1]; l = m[2]; }
       else if ((m = l.match(/^(.+?)\s+(\d+(?:\.\d+)?)$/))) { q = +m[2]; l = m[1]; }
+      l = l.replace(/^[\s\-–:]+/, '').trim();   // "1.00 - חלב" (lists copied from other apps)
+      if (!l) return;
       // "2 ק"ג גזר", "500 גרם גבינה", "חצי קילו עגבניות": the unit is about the quantity, not the product
       if ((m = l.match(/^(?:ק["״׳']?ג|קילו|kg)\s+(.+)$/i))) l = m[1];
       else if ((m = l.match(/^(?:גרם|גר['׳]?|g)\s+(.+)$/i)) && q >= 50) { q = +(q / 1000).toFixed(3); l = m[1]; }
